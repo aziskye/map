@@ -48,6 +48,16 @@ select.in{appearance:auto}
 .fbar .flab{padding:0 12px;line-height:38px;font-weight:700}
 .climb{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:5;height:46px;padding:0 20px;font-size:16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .frow{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:6px;align-items:center;margin-bottom:6px}.frow .ib[aria-pressed=true]{background:var(--ink);color:#151b44}
+.tstrip{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:6px;max-width:calc(100% - 560px);min-width:220px;height:48px;padding:4px 6px;border:1px solid var(--line);border-radius:12px;background:rgba(21,22,29,.94)}
+.trd{font-size:11.5px;line-height:1.15;color:var(--mute);text-align:center;padding:0 4px;flex:none}.trd b{display:block;color:var(--ink);font-size:15px}
+.tl{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}.tl::-webkit-scrollbar{display:none}
+.tc{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 7px;border:1px solid transparent;border-radius:9px;background:none;color:var(--mute);white-space:nowrap;flex:none}.tc.now{background:var(--ink);color:#151b44;font-weight:700}.tc.hidn{opacity:.55;font-style:italic}
+.stage.fight .clearbar{top:66px}
+.trow{display:grid;grid-template-columns:46px minmax(0,1fr) 26px 28px 26px;gap:4px;align-items:center;margin-bottom:5px;padding:3px;border-radius:9px;border:1px solid transparent}.trow.now{border-color:var(--lav);background:#1e1d33}.trow .in{padding:4px;text-align:center}.trow .nm2{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trow .ib{height:30px;min-width:0;padding:0}.trow .ib svg{width:17px;height:17px}.trow .ib[aria-pressed=true]{color:#f0b4ae}
+.ping{position:absolute;left:0;top:0;z-index:6;width:0;height:0;pointer-events:none}.ping i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:4px solid var(--acc);box-shadow:0 0 0 2px #fff;animation:pg 1s ease-out infinite}.ping i+i{animation-delay:.33s}.ping b{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #fff}
+.ping span{position:absolute;top:16px;left:0;transform:translateX(-50%);padding:2px 8px;border-radius:7px;background:var(--acc);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}.ping.edge{pointer-events:auto;cursor:pointer}.ping.edge i{animation:none;opacity:0}.ping.edge.r span{transform:translateX(-100%)}.ping.edge.l span{transform:none}.ping.edge.b span{top:-38px}.ping.edge b{width:20px;height:20px;left:-10px;top:-10px}
+@keyframes pg{from{transform:scale(.25);opacity:1}to{transform:scale(1.35);opacity:0}}
+.gfly{display:none}
 .mbar{position:absolute;top:10px;right:10px;z-index:4;display:flex;gap:4px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(21,22,29,.94)}
 .mbar .ib{height:38px;min-width:38px}.mbar .ib svg{width:22px;height:22px}.mbar .ib[aria-pressed=true]{background:var(--ink);color:#151b44}
 #mapbox.meas svg.map,#mapbox.meas svg.map *{cursor:crosshair!important}
@@ -109,6 +119,7 @@ svg.map .t-dots{fill:url(#m-dots)}svg.map .t-wave{fill:url(#m-wave)}svg.map .t-p
 .rc{fill:rgba(110,110,100,.14);stroke:var(--mute);stroke-dasharray:3 3;cursor:pointer}
 .hov{fill:rgba(91,79,214,.18);stroke:var(--acc);stroke-width:1.5;pointer-events:none}
 .tk{cursor:grab}.tk circle{stroke:#1b1b19;stroke-width:1.6}.tk text{font-family:"Alegreya Sans",sans-serif;font-weight:700;fill:#1b1b19;pointer-events:none}
+.dot{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%}
 .k-pc{fill:var(--pc);background:var(--pc)}.k-ally{fill:var(--ally);background:var(--ally)}.k-enemy{fill:var(--enemy);background:var(--enemy)}.k-npc{fill:var(--npc);background:var(--npc)}
 .ring{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3}
 .lr{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-dasharray:2 5;opacity:.45;pointer-events:none}.lr.d{opacity:.25}
@@ -157,6 +168,9 @@ body.player .dmonly{display:none!important}body:not(.player) .playeronly{display
  .rail .vr{display:none}.tool{width:40px;height:40px;flex:none}
  .side{position:fixed;left:0;right:0;bottom:0;max-height:66dvh;z-index:15;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);transform:translateY(105%);transition:transform .22s ease-out;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
  .side.open{transform:none}.tabs{border-radius:14px 14px 0 0}
+.tstrip{left:10px;right:66px;transform:none;max-width:none;min-width:0}.stage.ruling .tstrip{display:none}
+ .rail .tool{flex:1 1 0;width:auto;max-width:56px;position:relative}.rail .tool[data-g]:not(.gshow){display:none}.rail .tool[data-g]::after{content:"";position:absolute;right:4px;bottom:4px;border:3px solid transparent;border-right-color:currentColor;border-bottom-color:currentColor}
+ .gfly.open{display:flex;gap:4px;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:8;padding:5px;border:1px solid var(--lav);border-radius:12px;background:var(--bar);box-shadow:0 8px 30px rgba(0,0,0,.6)}.gfly .tool{width:auto;min-width:62px;height:54px;padding:4px 6px;font-size:11.5px;gap:2px}
  .fbar{top:auto;bottom:10px}.pchip,.bar .menu,.bar .sheetbtn{flex:none}.nm{min-width:44px!important}.bar .ib{padding:0 7px}body:not(.player) .pcode{display:none}
  .phdone{display:block;width:100%;height:42px;margin-top:10px}.sheetbtn{display:inline-flex}.dz,.coord{display:none}
  .nm{width:auto;flex:1 1 90px;min-width:80px;font-size:15px;padding:0 4px}.bar{gap:2px;padding:0 4px}.bar .vr{display:none}.seg button{padding:0 9px}
@@ -199,11 +213,11 @@ body.player .dmonly{display:none!important}body:not(.player) .playeronly{display
 
 <div class="app" id="app">
  <nav class="rail" id="tools" aria-label="Tools"></nav>
- <div class="stage"><div id="mapbox" class="paper"></div><span class="coord" id="coord" hidden></span><div class="fbar" id="fbar"><button class="ib dmonly" id="fdown" title="Floor below (Page Down)" aria-label="Floor below"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><select class="dmonly" id="fsel" aria-label="Floor"></select><button class="ib dmonly" id="fup" title="Floor above (Page Up)" aria-label="Floor above"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span class="flab playeronly" id="flab"></span></div><div class="waitbig" id="waitbig" hidden>You're in! Waiting for the DM to give you a token.</div><button class="btn pri climb" id="climb" hidden></button><div class="mbar" id="mbar" role="group" aria-label="Measure"><span id="mshapes" style="display:flex;gap:4px" hidden><button class="ib" data-mshape="line" title="Line">Line</button><button class="ib" data-mshape="circle" title="Circle">Circle</button><button class="ib" data-mshape="cone" title="Cone">Cone</button></span><button class="ib" id="mtoggle" aria-pressed="false" aria-label="Measure" title="Measure (M)"><svg viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l3 3M13 6l2 2"/></svg></button></div><div class="clearbar" id="clearbar" hidden><button class="btn danger" data-clear>Clear all</button><button class="ib" id="clearx" aria-label="Close">✕</button></div></div>
+ <div class="stage"><div id="mapbox" class="paper"></div><span class="coord" id="coord" hidden></span><div class="fbar" id="fbar"><button class="ib dmonly" id="fdown" title="Floor below (Page Down)" aria-label="Floor below"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><select class="dmonly" id="fsel" aria-label="Floor"></select><button class="ib dmonly" id="fup" title="Floor above (Page Up)" aria-label="Floor above"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span class="flab playeronly" id="flab"></span></div><div class="waitbig" id="waitbig" hidden>You're in! Waiting for the DM to give you a token.</div><button class="btn pri climb" id="climb" hidden></button><div class="tstrip" id="tstrip" hidden></div><div class="gfly" id="gfly"></div><div class="mbar" id="mbar" role="group" aria-label="Measure"><span id="mshapes" style="display:flex;gap:4px" hidden><button class="ib" data-mshape="line" title="Line">Line</button><button class="ib" data-mshape="circle" title="Circle">Circle</button><button class="ib" data-mshape="cone" title="Cone">Cone</button></span><button class="ib" id="mtoggle" aria-pressed="false" aria-label="Measure" title="Measure (M)"><svg viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l3 3M13 6l2 2"/></svg></button></div><div class="clearbar" id="clearbar" hidden><button class="btn danger" data-clear>Clear all</button><button class="ib" id="clearx" aria-label="Close">✕</button></div></div>
  <aside class="side" id="side">
   <div id="editpanel">
    <div class="tabs" role="tablist"><button role="tab" data-tab="build">Tiles</button><button role="tab" data-tab="props">Props</button><button role="tab" data-tab="map">Map</button><button role="tab" data-tab="party">Party</button></div>
-   <div id="selwrap" class="selbox" hidden><div class="sh"><span id="selh">Selected</span><button class="ib del" id="seldel" title="Delete (Del)">Delete</button></div><div id="props"></div></div>
+   <div id="selwrap" class="selbox" hidden><div class="sh"><span id="selh">Selected</span><span class="grow"></span><button class="ib" id="selcopy" title="Copy (Ctrl+C)">Copy</button><button class="ib del" id="seldel" title="Delete (Del)">Delete</button></div><div id="props"></div></div>
    <section id="tab-build">
     <div class="sh">Ground</div><div class="pal" id="pal-ground"></div>
     <div class="sh">Walls &amp; doors</div><div class="pal" id="pal-walls"></div>
@@ -248,6 +262,7 @@ body.player .dmonly{display:none!important}body:not(.player) .playeronly{display
    </section>
   </div>
   <div id="playpanel" hidden>
+   <p class="mut" style="margin-top:12px">Hold a spot on the map to ping it for everyone.</p>
    <div class="playeronly">
     <div class="sh">Party</div>
     <div class="codebox"><b id="pl-code"></b><span class="pdot"></span></div>
@@ -267,6 +282,7 @@ body.player .dmonly{display:none!important}body:not(.player) .playeronly{display
   </div>
  </aside>
 </div>
+<div id="turnhome" hidden><div id="turnbox" class="dmonly"></div></div>
 <div id="lobby" class="lobby" hidden>
  <div class="lb">
   <div><h1>Map maker</h1><p class="mut" style="font-size:15px;margin-top:6px">Build the map, share it with your table.</p></div>
@@ -404,9 +420,9 @@ function climb(){const t=me(),st=stairUnder(t);if(!st||walking)return;if(isPlaye
 function drawClimb(){const b=$('#climb'),st=ed.mode==='play'&&!walking&&!meas.on?stairUnder(me()):null;b.hidden=!st;if(st)b.textContent='Take stairs to '+(st.toName||floorOf(st.to).name)}
 function commitSnap(snap){if(snap!=null&&snap!==JSON.stringify(M)){undoS.push(snap);if(undoS.length>100)undoS.shift();redoS=[];updUndo();touch();saveSoon()}}
 function updUndo(){$('#undoE').disabled=!undoS.length||ed.mode==='play';$('#redoE').disabled=!redoS.length||ed.mode==='play'}
-function doUndo(){if(!undoS.length)return;if(NET.ready)netPush();redoS.push(JSON.stringify(M));M=JSON.parse(undoS.pop());ed.sel=null;normMap();applyAllLive();afterAll()}
-function doRedo(){if(!redoS.length)return;if(NET.ready)netPush();undoS.push(JSON.stringify(M));M=JSON.parse(redoS.pop());ed.sel=null;normMap();applyAllLive();afterAll()}
-function afterAll(){normMap();if(typeof ensureRoom==='function')ensureRoom();drawMap();drawProps();drawSettings();drawViewer();updUndo();saveSoon();if(typeof drawParty==='function')drawParty()}
+function doUndo(){if(!undoS.length)return;if(NET.ready)netPush();redoS.push(JSON.stringify(M));const tn=M.turns;M=JSON.parse(undoS.pop());if(tn)M.turns=tn;else delete M.turns;ed.sel=null;normMap();applyAllLive();afterAll()}
+function doRedo(){if(!redoS.length)return;if(NET.ready)netPush();undoS.push(JSON.stringify(M));const tn=M.turns;M=JSON.parse(redoS.pop());if(tn)M.turns=tn;else delete M.turns;ed.sel=null;normMap();applyAllLive();afterAll()}
+function afterAll(){normMap();if(typeof ensureRoom==='function')ensureRoom();drawMap();drawProps();drawSettings();drawViewer();drawTurnBox();updUndo();saveSoon();if(typeof drawParty==='function')drawParty()}
 
 /* ---------- map helpers ---------- */
 const meas={on:false,shape:'line',A:null,B:null,drag:false};
@@ -592,7 +608,7 @@ function drawMap(){const box=mbx,m=M;
  if(play){if(t){const tot=Math.floor(speedSq(t)*(t.dash?2:1)),left=Math.max(0,tot-num(t.used)),lv=V.get(t.x+','+t.y);
   $('#mstat').textContent=`${left*5} / ${tot*5} ft`;$('#mlight').textContent=lv===2?'Bright light':lv===1?'Dim light':dvSq(t)?'Darkness · darkvision':'Darkness';$('#dash').checked=!!t.dash;$('#undo').disabled=!(Array.isArray(t.hist)&&t.hist.length)}
   else{$('#mstat').textContent=allMode()?'Everyone on this floor':'No token';$('#mlight').textContent=allMode()?'Pick one token under Viewing as to move it.':''}}
- $('#zl').textContent=Math.round(zoom*100)+'%';gridBg();drawFloors();drawClimb();rehover()}
+ $('#zl').textContent=Math.round(zoom*100)+'%';gridBg();drawFloors();drawClimb();rehover();drawTurns()}
 function gridBg(){const svg=mbx.querySelector('svg');if(!svg||ed.mode==='play'){mbx.style.backgroundSize='';mbx.style.backgroundPosition='';return}const C=CS(),s=svg.getBoundingClientRect(),b=mbx.getBoundingClientRect();
  const ox=((s.left-b.left+mbx.scrollLeft)%C+C)%C,oy=((s.top-b.top+mbx.scrollTop)%C+C)%C;mbx.style.backgroundSize=`${C}px ${C}px`;mbx.style.backgroundPosition=`${ox}px ${oy}px`}
 addEventListener('resize',()=>gridBg());
@@ -631,10 +647,12 @@ const ICON={pan:'<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3
  props:'<rect x="4" y="9" width="16" height="7" rx="1"/><path d="M6 16v4M18 16v4M7 9V6h10v3"/>',
  lights:'<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
  tokens:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4H4v12h1" stroke-dasharray="3 2.4"/>',
  erase:'<path d="M4 16l9.5-9.5 6 6L13 19H7z"/><path d="M9 11.5l6 6M7 19h13"/>'};
-const TOOLS=[['select','Select','V'],['pan','Move view','H'],'|',['paint','Brush','B'],['rect','Rectangle','U'],['oval','Circle','O'],['fill','Fill','F'],['room','Room','R'],['walls','Walls','W'],['doors','Doors','D'],'|',['props','Props','P'],['lights','Lights','L'],['tokens','Tokens','T'],'|',['erase','Erase','E']];
+const TOOLS=[['select','Select','V'],['pan','Move view','H'],'|',['paint','Brush','B'],['rect','Rectangle','U'],['oval','Circle','O'],['fill','Fill','F'],['room','Room','R'],['walls','Walls','W'],['doors','Doors','D'],'|',['props','Props','P'],['lights','Lights','L'],['tokens','Tokens','T'],'|',['copy','Copy area','C'],['erase','Erase','E']];
 const TN={};for(const t of TOOLS)if(t!=='|')TN[t[0]]=t[1];
-$('#tools').innerHTML=TOOLS.map(t=>t==='|'?'<span class="vr"></span>':`<button class="tool" data-tool="${t[0]}" title="${t[1]} (${t[2]})" aria-label="${t[1]}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg></button>`).join('');
+const TG={paint:'g',rect:'g',oval:'g',fill:'g',room:'w',walls:'w',doors:'w'},TREP={g:'paint',w:'room'};
+$('#tools').innerHTML=TOOLS.map(t=>t==='|'?'<span class="vr"></span>':`<button class="tool" ${TG[t[0]]?`data-g="${TG[t[0]]}"`:''} data-tool="${t[0]}" title="${t[1]} (${t[2]})" aria-label="${t[1]}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg></button>`).join('');
 const tsv=inner=>`<svg class="paper" viewBox="0 0 36 36" aria-hidden="true">${inner}</svg>`;
 const tileSw=c=>c==='#'?'<rect class="rk" width="36" height="36"/>':c===' '?'<rect width="36" height="36" fill="#101118"/><path d="M12 0V36M24 0V36M0 12H36M0 24H36" stroke="rgba(201,195,255,.3)"/>':c==='o'?'<rect class="t-pit" width="36" height="36"/>':`<rect class="fl" width="36" height="36"/>${TCLS[c]?`<rect class="${TCLS[c]}" width="36" height="36"/>`:''}${c==='c'?'<rect class="cr" x="4" y="4" width="28" height="28"/><path class="cr" d="M4 4L32 32M32 4L4 32"/>':''}`;
 const WSW={walls:'<rect class="fl" width="36" height="36"/><path class="wd" stroke-width="5" d="M4 32L32 4"/>',room:'<rect class="fl" width="36" height="36"/><rect class="wl" stroke-width="4" x="6" y="7" width="24" height="22" fill="none"/>',
@@ -659,20 +677,24 @@ function drawOpts(){const T=ed.tool;let h='';
  else if(T==='doors')h=ed.doorType!=='window'?`<label class="chk"><input type="checkbox" data-o="dopen" ${ed.doorOpen?'checked':''}> Starts open</label>`:'<p class="mut">See through, can\'t walk through.</p>';
  else if(T==='lights')h=`<div class="row" style="margin-top:0"><label class="f">Bright ft<input class="in" type="number" inputmode="numeric" step="5" data-o="lb" value="${esc(ed.lightB)}"></label><label class="f">Dim ft<input class="in" type="number" inputmode="numeric" step="5" data-o="ld" value="${esc(ed.lightD)}"></label></div>`;
  else if(T==='tokens')h=`<div class="row" style="margin-top:0"><label class="f">Name<input class="in" data-o="tname" value="${esc(ed.tokName)}"></label></div><div class="row"><label class="f">Speed ft<input class="in" type="number" inputmode="numeric" step="5" data-o="tspd" value="${esc(ed.tokSpeed)}"></label><label class="f">Darkvision ft<input class="in" type="number" inputmode="numeric" step="5" data-o="tdv" value="${esc(ed.tokDv)}"></label></div>`;
+ else if(T==='copy')h=ed.stamp&&ed.clip?`<p class="mut">${narrow()?'Tap':'Click'} the map to paste, as many times as you like.</p><div class="row"><button class="btn" data-flip="h">Flip ↔</button><button class="btn" data-flip="v">Flip ↕</button></div><div class="row"><button class="btn" data-stop="1">Done</button><button class="btn" data-stop="2">Copy another area</button></div>`:`<p class="mut">Drag a box around what you want to copy: tiles, walls, doors, props and lights. Tokens are left out.</p>${ed.clip?'<div class="row"><button class="btn" data-stop="3">Paste last copy</button></div>':''}`;
  else if(T==='erase')h=`<p class="mut">Erases the top layer first: tokens, lights and props, then walls and doors, then tiles. A drag sticks to the layer it started on. Right-click erases with any tool.</p><div class="sh" style="margin-top:12px">Clear all</div><div class="clr">${[['tiles','Tiles'],['walls','Walls & doors'],['props','Props'],['lights','Lights'],['tokens','Tokens']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-clr="${k}" ${ed.clr[k]?'checked':''}> ${l}</label>`).join('')}</div><button class="btn danger" data-clear style="width:100%">Clear all</button>`;
  else if(T==='select')h='<p class="mut">Tap something to edit it. Drag to move tokens, props and lights.</p>';
  else if(T==='pan')h='<p class="mut">Drag to look around. Also: Space + drag, middle mouse, or two fingers.</p>';
  $('#opts').innerHTML=h}
 function setTab(t){ed.tab=t;for(const b of $$('[data-tab]'))b.setAttribute('aria-selected',String(b.dataset.tab===t));for(const k of ['build','props','map','party'])$('#tab-'+k).hidden=k!==t;saveSoon()}
 $$('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-function setTool(k,fromPal){if(!TN[k])return;if(meas.on)setMeas(false);ed.tool=k;if(k!=='erase')$('#clearbar').hidden=true;for(const b of $$('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===k));
+function drawGroups(){if(TG[ed.tool])TREP[TG[ed.tool]]=ed.tool;for(const b of $$('#tools [data-g]'))b.classList.toggle('gshow',TREP[b.dataset.g]===b.dataset.tool)}
+function fly(g){const f=$('#gfly');if(!g||(f.classList.contains('open')&&f.dataset.for===g)){f.classList.remove('open');return}f.dataset.for=g;f.innerHTML=TOOLS.filter(t=>t!=='|'&&TG[t[0]]===g).map(t=>`<button class="tool" data-fly="${t[0]}" aria-pressed="${ed.tool===t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg>${t[1]}</button>`).join('');f.classList.add('open')}
+$('#gfly').onclick=e=>{const b=e.target.closest('[data-fly]');if(b){setTool(b.dataset.fly);fly()}};
+function setTool(k,fromPal){if(!TN[k])return;if(meas.on)setMeas(false);ed.tool=k;ed.stamp=false;drawGroups();if(k!=='erase')$('#clearbar').hidden=true;for(const b of $$('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===k));
  if(!fromPal){if(k==='props')setTab('props');else if(!['select','pan','erase'].includes(k))setTab('build')}
  drawPal();drawOpts();drawMap();saveSoon()}
-$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;if(b.dataset.tool==='erase'&&ed.tool==='erase'&&!meas.on){$('#clearbar').hidden=!$('#clearbar').hidden;return}setTool(b.dataset.tool)});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;if(b.dataset.tool==='erase'&&ed.tool==='erase'&&!meas.on){$('#clearbar').hidden=!$('#clearbar').hidden;return}setTool(b.dataset.tool);fly(narrow()?b.dataset.g:null)});
 $('#side').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const [t,v]=b.dataset.pick.split(':');
  if(t==='paint')ed.terrain=v;else if(t==='doors')ed.doorType=v;else if(t==='props')ed.propT=v;else if(t==='tokens'&&ed.tokKind!==v){ed.tokKind=v;ed.tokName=KDEF[v];ed.tokDv=v==='enemy'?60:0}
  setTool(t==='paint'&&['rect','oval','fill'].includes(ed.tool)?ed.tool:t,true);if(narrow()&&!['tokens','lights','doors'].includes(t))$('#side').classList.remove('open')});
-$('#opts').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setTool(b.dataset.goto)});
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setTool(b.dataset.goto);const f=e.target.closest('[data-flip]');if(f){flipClip(f.dataset.flip);rehover()}const q=e.target.closest('[data-stop]');if(q){if(q.dataset.stop==='1')setTool('select',true);else if(q.dataset.stop==='2')setTool('copy',true);else startStamp()}});
 $('#opts').addEventListener('input',e=>{const el=e.target,k=el.dataset.o;if(!k)return;const v=el.type==='checkbox'?el.checked:el.value;
  ({sq:()=>ed.sq=v,dopen:()=>ed.doorOpen=v,lb:()=>ed.lightB=num(v,0),ld:()=>ed.lightD=num(v,0),tname:()=>ed.tokName=v,tspd:()=>ed.tokSpeed=num(v,30),tdv:()=>ed.tokDv=num(v,0)})[k]?.();saveSoon()});
 function rotate(dir){const s=ed.sel;if(s&&s.kind==='prop'&&stillThere(s)){const snap=JSON.stringify(M),p=s.ref;p.r=((p.r||0)+dir+4)%4;const f=foot(p);p.x=Math.max(0,Math.min(M.w-f.w,p.x));p.y=Math.max(0,Math.min(M.h-f.h,p.y));commitSnap(snap);drawMap()}
@@ -688,6 +710,40 @@ $('#fcopy').onclick=()=>addFloor(true,true);$$('[data-fadd]').forEach(b=>b.oncli
 $('#flist').addEventListener('click',e=>{const g=e.target.closest('[data-fgo]'),d=e.target.closest('[data-fdel]');if(g){switchFloor(g.dataset.fgo);return}
  if(d){if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='?';setTimeout(()=>{if(d.isConnected){d.dataset.arm='';d.textContent='✕'}},2500);return}delFloor(d.dataset.fdel)}});
 $('#flist').addEventListener('change',e=>{const k=e.target.dataset.fname;if(!k)return;const snap=JSON.stringify(M);floorOf(k).name=e.target.value.trim()||'Floor';commitSnap(snap);drawViewer();drawProps();setTimeout(drawFloors,0)});
+
+/* ---------- copy & paste: a clip holds everything relative to its own top-left corner ---------- */
+function copySel(){const s=ed.sel;if(!stillThere(s)||s.kind==='door')return false;const o=JSON.parse(JSON.stringify(s.ref)),c={w:1,h:1,rows:null,walls:[],lines:[],doors:[],props:[],lights:[],tokens:[]};
+ if(s.kind==='prop'){const f=foot(o);c.w=f.w;c.h=f.h}o.x=o.y=0;delete o.id;delete o.to;delete o.hist;delete o.used;delete o.dash;c[s.kind+'s'].push(o);ed.clip=c;startStamp();return true}
+function copyArea(r){const w=r.x1-r.x0+1,h=r.y1-r.y0+1,J=o=>JSON.parse(JSON.stringify(o)),mv=o=>{const q=J(o);q.x-=r.x0;q.y-=r.y0;delete q.id;delete q.to;return q},inE=(s,x,y)=>s==='h'?x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1+1:y>=r.y0&&y<=r.y1&&x>=r.x0&&x<=r.x1+1;
+ const inV=(x,y)=>x>=r.x0&&x<=r.x1+1&&y>=r.y0&&y<=r.y1+1,c={w,h,rows:M.rows.slice(r.y0,r.y1+1).map(q=>q.slice(r.x0,r.x1+1)),tokens:[]};
+ c.walls=M.walls.map(parseK).filter(k=>inE(k.s,k.x,k.y)).map(k=>`${k.s}:${k.x-r.x0},${k.y-r.y0}`);c.doors=M.doors.filter(d=>inE(d.s,d.x,d.y)).map(mv);
+ c.lines=M.lines.filter(l=>inV(l[0],l[1])&&inV(l[2],l[3])).map(l=>[l[0]-r.x0,l[1]-r.y0,l[2]-r.x0,l[3]-r.y0]);
+ c.props=M.props.filter(p=>{const f=foot(p);return f.x>=r.x0&&f.y>=r.y0&&f.x+f.w<=r.x1+1&&f.y+f.h<=r.y1+1}).map(mv);c.lights=M.lights.filter(l=>l.x>=r.x0&&l.x<=r.x1&&l.y>=r.y0&&l.y<=r.y1).map(mv);
+ if(!(c.walls.length+c.doors.length+c.lines.length+c.props.length+c.lights.length)&&!c.rows.join('').trim()){toast('Nothing there to copy');return}ed.clip=c;startStamp()}
+function startStamp(){if(!ed.clip)return;setTool('copy',true);ed.stamp=true;setTab('build');drawOpts();if(narrow()){$('#side').classList.remove('open');toast('Copied. Tap where it goes.')}rehover()}
+function flipClip(d){const c=ed.clip,H=d==='h';if(!c)return;if(c.rows)c.rows=H?c.rows.map(r=>[...r].reverse().join('')):c.rows.slice().reverse();
+ const e=o=>H?{s:o.s,x:c.w-o.x-(o.s==='h'?1:0),y:o.y}:{s:o.s,x:o.x,y:c.h-o.y-(o.s==='v'?1:0)};
+ c.walls=c.walls.map(k=>{const q=e(parseK(k));return `${q.s}:${q.x},${q.y}`});c.doors.forEach(o=>Object.assign(o,e(o)));c.lines=c.lines.map(l=>H?[c.w-l[0],l[1],c.w-l[2],l[3]]:[l[0],c.h-l[1],l[2],c.h-l[3]]);
+ for(const p of c.props){const r=p.r||0;if(p.t!=='custom'&&p.t!=='note'&&r%2===(H?1:0))p.r=(r+2)%4;const f=foot(p);if(H)p.x=c.w-p.x-f.w;else p.y=c.h-p.y-f.h}
+ for(const o of c.lights.concat(c.tokens)){if(H)o.x=c.w-1-o.x;else o.y=c.h-1-o.y}}
+function clipAt(p){const c=ed.clip;return{x:Math.max(0,Math.min(M.w-c.w,p.x-Math.floor((c.w-1)/2))),y:Math.max(0,Math.min(M.h-c.h,p.y-Math.floor((c.h-1)/2)))}}
+function nextName(n){const b=String(n||'Token').replace(/\s+\d+$/,''),T=new Set(allTokens().map(t=>t.name));if(!T.has(n))return n;let i=2;while(T.has(b+' '+i))i++;return b+' '+i}
+function pasteAt(p){const c=ed.clip,{x:X,y:Y}=clipAt(p),at=o=>{const q=JSON.parse(JSON.stringify(o));q.x+=X;q.y+=Y;return q};
+ if(c.rows)c.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!==' ')setCell(X+x,Y+y,r[x])});
+ for(const k of c.walls){const q=parseK(k);setWall(`${q.s}:${q.x+X},${q.y+Y}`,true)}
+ for(const o of c.doors){const d=at(o),k=`${d.s}:${d.x},${d.y}`,j=doorIdx(k);setWall(k,false);if(j>=0)M.doors[j]=d;else M.doors.push(d)}
+ for(const l of c.lines){const q=[l[0]+X,l[1]+Y,l[2]+X,l[3]+Y];if(!M.lines.some(m=>canonL(m)===canonL(q)))M.lines.push(q)}
+ for(const o of c.props){const q=at(o);if(M.props.some(m=>m.t===q.t&&m.x===q.x&&m.y===q.y&&(m.n||'')===(q.n||'')))continue;q.id=uid();M.props.push(q)}
+ for(const o of c.lights){const q=at(o);if(lightAt(q.x,q.y)<0)M.lights.push(q)}
+ for(const o of c.tokens){const q=at(o);if(tokAt(q.x,q.y)>=0){toast('There is already a token there');continue}q.id=uid();q.name=nextName(q.name);M.tokens.push(q)}}
+const canonL=l=>[[l[0],l[1]].join(),[l[2],l[3]].join()].sort().join('|');
+function clipGhost(p){const c=ed.clip,C=p.C,{x:X,y:Y}=clipAt(p);let h='',by={};if(c.rows)c.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!==' ')by[r[x]]=(by[r[x]]||'')+`M${(X+x)*C} ${(Y+y)*C}h${C}v${C}h-${C}z`});
+ for(const k in by)h+=tileGhost(k,by[k],C);for(const o of c.props){const q=Object.assign({},o,{x:o.x+X,y:o.y+Y});h+=q.t==='note'?noteG(q,C):q.t==='custom'?customG(q,C):propG(q,C)}
+ let w='';for(const k of c.walls.concat(c.doors.map(d=>`${d.s}:${d.x},${d.y}`))){const q=parseK(k);w+=segPath(`${q.s}:${q.x+X},${q.y+Y}`,C)}for(const l of c.lines)w+=`M${(l[0]+X)*C} ${(l[1]+Y)*C}L${(l[2]+X)*C} ${(l[3]+Y)*C}`;
+ h+=`<path class="wd" stroke-width="${Math.max(3,C*.13)}" d="${w}"/>`;for(const d of c.doors)h+=doorGhost(`${d.s}:${d.x+X},${d.y+Y}`,C,d.t);
+ for(const l of c.lights)h+=`<circle class="lt" cx="${(l.x+X+.5)*C}" cy="${(l.y+Y+.5)*C}" r="${C*.18}"/>`;for(const t of c.tokens)h+=`<circle class="k-${kindOf(t.kind)}" stroke="#1b1b19" stroke-width="1.6" cx="${(t.x+X+.5)*C}" cy="${(t.y+Y+.5)*C}" r="${C*.36}"/>`;
+ return `<g class="gh">${h}</g><rect class="selR" x="${X*C}" y="${Y*C}" width="${c.w*C}" height="${c.h*C}"/>`}
+$('#selcopy').onclick=copySel;
 
 /* ---------- infinite canvas: keep a margin of empty grid around everything ---------- */
 const PADC=10,MINW=48,MINH=32,MAXS=400;
@@ -790,7 +846,7 @@ function eraseMark(p){const C=p.C,box=(x,y,w,h)=>`<rect class="ko" x="${x*C+1}" 
  return null}
 function tileGhost(c,d,C,x,y){if(c===' ')return`<path class="ko" d="${d}"/>`;const base=c==='#'?'rk':TCLS[c]||'fl';let h=`<path class="${base}" d="${d}"/>`;
  if(c==='c'&&x!=null){const X=x*C+C*.1,Y=y*C+C*.1,z=C*.8;h+=`<rect class="cr" x="${X}" y="${Y}" width="${z}" height="${z}"/><path class="cr" d="M${X} ${Y}l${z} ${z}M${X+z} ${Y}l${-z} ${z}"/>`}return h}
-function doorGhost(k,C){const {s,x,y}=parseK(k),X=x*C,Y=y*C,th=Math.max(5,C*.22),h=s==='h',t=ed.doorType;
+function doorGhost(k,C,kind){const {s,x,y}=parseK(k),X=x*C,Y=y*C,th=Math.max(5,C*.22),h=s==='h',t=kind||ed.doorType;
  if(t==='window')return`<path class="wn" d="${h?`M${X+.18*C} ${Y-2.5}h${.64*C}M${X+.18*C} ${Y+2.5}h${.64*C}`:`M${X-2.5} ${Y+.18*C}v${.64*C}M${X+2.5} ${Y+.18*C}v${.64*C}`}"/>`;
  return`<rect class="dr${t==='secret'?' sec':''}" x="${h?X+.18*C:X-th/2}" y="${h?Y-th/2:Y+.18*C}" width="${h?C*.64:th}" height="${h?th:C*.64}"/>`}
 let hovXY=null,hovFill={k:'',d:''};
@@ -799,6 +855,7 @@ function hover(p){const hv=$('#hov'),eh=$('#ehov'),vh=$('#vhov'),pg=$('#pghost')
  if(T==='walls'){const v=vtx(p);vh.setAttribute('cx',v.x*C);vh.setAttribute('cy',v.y*C)}
  else if(T==='doors'){const k=edgeAt(p).k,j=doorIdx(k);if(edgeOK(k)){if(j>=0&&M.doors[j].t===ed.doorType){g=`<path class="kl" d="${segPath(k,C)}"/>`;tip='remove'}else{eh.setAttribute('d',segPath(k,C));g=doorGhost(k,C)}}}
  else if(T==='erase'){const m=eraseMark(p);if(m){g=m[0];tip='erase '+m[1]}}
+ else if(T==='copy'&&ed.stamp&&ed.clip){if(into){g=clipGhost(p);tip='paste'}}
  else if(into){cell=true;
   if(T==='paint'||T==='rect'||T==='oval')g=`<g class="gh">${tileGhost(ed.terrain,sq,C,x,y)}</g>`;
   else if(T==='fill'){if(cellAt(x,y)!==ed.terrain){const k=x+','+y;if(hovFill.k!==k){const r=fillRegion(x,y);let d='';if(r&&r.size<6000)for(const q of r){const [a,b]=q.split(',').map(Number);d+=`M${a*C} ${b*C}h${C}v${C}h-${C}z`}hovFill={k,d,n:r?r.size:0}}
@@ -807,7 +864,7 @@ function hover(p){const hv=$('#hov'),eh=$('#ehov'),vh=$('#vhov'),pg=$('#pghost')
   else if(T==='tokens'&&tokAt(x,y)<0){const ini=String(ed.tokName||KDEF[ed.tokKind]).trim().split(/\s+/).map(q=>q[0]||'').join('').slice(0,2).toUpperCase(),cx=(x+.5)*C,cy=(y+.5)*C;
    g=`<g class="tk gh"><circle class="k-${kindOf(ed.tokKind)}" cx="${cx}" cy="${cy}" r="${C*.36}"/><text x="${cx}" y="${cy+C*.11}" text-anchor="middle" font-size="${Math.round(C*.3)}">${esc(ini)}</text></g>`}
   else if(T==='lights'&&lightAt(x,y)<0){const b=ft2sq(ed.lightB),d=ft2sq(ed.lightD),cx=(x+.5)*C,cy=(y+.5)*C;g=`<circle class="lt gh" cx="${cx}" cy="${cy}" r="${C*.18}"/><circle class="ml gh2" cx="${cx}" cy="${cy}" r="${(b+.5)*C}"/><circle class="ml gh2" stroke-dasharray="3 6" cx="${cx}" cy="${cy}" r="${(b+d+.5)*C}"/>`}
-  else if(!['room','props','tokens','lights'].includes(T))cell=false}
+  else if(!['room','props','tokens','lights','copy'].includes(T))cell=false}
  pg.innerHTML=g;if(cell){hv.setAttribute('x',x*C+3);hv.setAttribute('y',y*C+3)}
  c.hidden=!into;if(into)c.textContent=`${x}, ${y}`+(tip?' · '+tip:'')}
 function rehover(){hovFill={k:'',d:''};if(hovXY&&ed.mode==='edit'&&!edrag&&!pan&&!pinch&&!meas.on)hover(ptr(hovXY))}
@@ -828,7 +885,8 @@ function editDown(e){const p=ptr(e);let T=ed.tool;if($('#pghost'))$('#pghost').i
   drawMap();return}
  if(T==='paint'){if(inB(p.x,p.y))setCell(p.x,p.y,ed.terrain);drawMap();return}
  if(T==='fill'){if(inB(p.x,p.y))fillAt(p.x,p.y);drawMap();return}
- if(T==='rect'||T==='oval'||T==='room'){d.rect=true;d.end=p;showRect(p,p);return}
+ if(T==='copy'&&ed.stamp&&ed.clip){if(inB(p.x,p.y))pasteAt(p);drawMap();return}
+ if(T==='rect'||T==='oval'||T==='room'||T==='copy'){d.rect=true;d.end=p;showRect(p,p);return}
  if(T==='walls'){d.A=d.B=vtx(p);wallPrev(d.A,d.B);return}
  if(T==='doors'){const eg=edgeAt(p);if(edgeOK(eg.k)){placeDoor(eg.k);drawMap()}return}
  if(T==='lights'){if(!inB(p.x,p.y))return;const li=lightAt(p.x,p.y);
@@ -843,23 +901,24 @@ function editMove(e){const p=ptr(e),d=edrag;
  if(d.T==='walls'){const B=vtx(p);if(B.x!==d.B.x||B.y!==d.B.y){d.B=B;wallPrev(d.A,B)}return}
  if(d.T==='erase'){const k=edgeAt(p).k+'|'+p.x+','+p.y;if(k!==d.last){d.last=k;const got=eraseAt(p,d.layer);if(got){d.layer=d.layer||got;drawMap()}}}}
 function editUp(e,cancel){const d=edrag;edrag=null;if(!d)return;
+ if(d.T==='copy'&&d.rect){drawMap();if(!cancel)copyArea(rectOf(d.start,d.end||d.start));return}
  if(!cancel){if(d.rect)applyRect(d.T,d.start,d.end||d.start);if(d.T==='walls')applyWall(d.A,d.B,d.start)}
  const sh=ensureRoom();commitSnap(d.snap);drawMap();if(sh.dx||sh.dy){const C=CS();mbx.scrollLeft+=sh.dx*C;mbx.scrollTop+=sh.dy*C;gridBg()}drawProps();drawViewer();
  if(d.fresh&&!cancel){setTool('select');if(narrow())$('#side').classList.add('open');$('#side').scrollTop=0;const f=$('#props [data-p=text]');if(f)f.focus()}}
 
-mbx.addEventListener('pointerdown',e=>{if(!mbx.querySelector('svg'))return;
+mbx.addEventListener('pointerdown',e=>{if(!mbx.querySelector('svg'))return;holdEnd();fly();
  if(e.isPrimary){ptrs.clear();pinch=null;pinchDone=false;if(pan){pan=null;mbx.classList.remove('panning')}if(edrag){commitSnap(edrag.snap);edrag=null}pdrag=null;meas.drag=false}
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{mbx.setPointerCapture(e.pointerId)}catch(err){}
  if(ptrs.size===2){if(edrag){M=JSON.parse(edrag.snap);edrag=null;ed.sel=null;applyAllLive();drawProps()}pdrag=null;pan=null;meas.drag=false;startPinch();drawMap();return}
  if(ptrs.size>2||pinchDone)return;e.preventDefault();
  if(meas.on){if(spaceDown||e.button!==0)startPan(e);else measDown(e);return}
- if(ed.mode==='play')playDown(e);else editDown(e)});
-mbx.addEventListener('pointermove',e=>{if(!mbx.querySelector('svg'))return;if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ed.mode==='play')playDown(e);else editDown(e);holdStart(e)});
+mbx.addEventListener('pointermove',e=>{if(!mbx.querySelector('svg'))return;if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});holdMove(e);
  if(pinch){if(ptrs.size===2)movePinch();return}
  if(pan){movePan(e);return}
  if(meas.on){if(meas.drag)measMove(e);return}
  if(ed.mode==='play')playMove(e);else editMove(e)});
-function upAll(e,cancel){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+function upAll(e,cancel){if(!ptrs.has(e.pointerId))return;holdEnd();ptrs.delete(e.pointerId);
  if(pinch){if(ptrs.size<2){pinch=null;pinchDone=ptrs.size>0}return}
  if(pinchDone){if(!ptrs.size)pinchDone=false;return}
  if(pan){if(pan.moved){justDragged=true;setTimeout(()=>{justDragged=false},0)}pan=null;mbx.classList.remove('panning');return}
@@ -870,7 +929,7 @@ mbx.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId)&&e.pointe
 mbx.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!edrag)clearHover()});
 
 /* ---------- measuring (nothing is saved, and it never reveals fog) ---------- */
-function setMeas(on){setTimeout(drawClimb,0);meas.on=on;meas.drag=false;meas.A=meas.B=null;$('#mshapes').hidden=!on;$('#mtoggle').setAttribute('aria-pressed',String(on));mbx.classList.toggle('meas',on);
+function setMeas(on){$('.stage').classList.toggle('ruling',on);setTimeout(drawClimb,0);meas.on=on;meas.drag=false;meas.A=meas.B=null;$('#mshapes').hidden=!on;$('#mtoggle').setAttribute('aria-pressed',String(on));mbx.classList.toggle('meas',on);
  for(const b of $$('[data-mshape]'))b.setAttribute('aria-pressed',String(b.dataset.mshape===meas.shape));
  if(on){$('#clearbar').hidden=true;clearHover();if(sel){sel=false;drawMap()}}drawMeas()}
 $('#mtoggle').onclick=()=>setMeas(!meas.on);
@@ -894,13 +953,61 @@ function drawMeas(){const g=$('#meas');if(!g)return;const {A,B,shape}=meas;if(!m
   else{const ex=A[0]+ux*n,ey=A[1]+uy*n;h+=`<path class="ml" d="M${A[0]*C} ${A[1]*C}L${(ex-uy*n/2)*C} ${(ey+ux*n/2)*C}L${(ex+uy*n/2)*C} ${(ey-ux*n/2)*C}Z"/>`;lx=A[0]+ux*n*.6;ly=A[1]+uy*n*.6}}
  const m=n*1.5;g.innerHTML=h+dot(A[0],A[1])+`<text class="rlab" text-anchor="middle" x="${lx*C}" y="${Math.max(18,ly*C-14)}">${shape==='circle'?'radius ':''}${n*5} ft · ${m} m</text>`}
 
+/* ---------- ping: hold a spot ---------- */
+let holdT=0,held=false,holdAt=null,pingAt=0;const pings=[];
+function holdStart(e){clearTimeout(holdT);held=false;if(e.button||meas.on||!(ed.mode==='play'||(['select','pan'].includes(ed.tool)&&(pan||!edrag))))return;const p=ptr(e);if(!inB(p.x,p.y))return;
+ holdAt=[e.clientX,e.clientY];const o=org(),x=p.px/p.C-o.x,y=p.py/p.C-o.y;holdT=setTimeout(()=>{held=true;if(pan)pan.moved=true;if(Date.now()-pingAt<600)return;pingAt=Date.now();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+  const n=isPlayer()?SES.name:(PARTY?PARTY.dm:'You');showPing({f:M.cur,x,y,n});sendPing({f:M.cur,x:Math.round(x*100)/100,y:Math.round(y*100)/100,n:String(n).slice(0,24)})},480)}
+function holdMove(e){if(holdT&&holdAt&&Math.hypot(e.clientX-holdAt[0],e.clientY-holdAt[1])>8){clearTimeout(holdT);holdT=0}}
+function holdEnd(){clearTimeout(holdT);holdT=0}
+function showPing(q){if(q.f!==M.cur)return;for(const o of pings.filter(o=>o.q.n===q.n)){o.el.remove();pings.splice(pings.indexOf(o),1)}
+ const el=document.createElement('div');el.className='ping';el.innerHTML=`<i></i><i></i><b></b><span>${esc(q.n)}</span>`;$('.stage').appendChild(el);const o={q,el,end:performance.now()+4500};pings.push(o);
+ el.onclick=()=>{const g=org();centerOn({x:q.x+g.x-.5,y:q.y+g.y-.5})};if(pings.length===1)requestAnimationFrame(movePings)}
+function movePings(now){const g=mbx.querySelector('svg'),S=$('.stage').getBoundingClientRect(),C=CS(),o=org(),r=g&&g.getBoundingClientRect();
+ for(const p of pings.slice()){if(now>p.end||p.q.f!==M.cur||!r){p.el.remove();pings.splice(pings.indexOf(p),1);continue}const x=r.left-S.left+(p.q.x+o.x)*C,y=r.top-S.top+(p.q.y+o.y)*C,m=16,X=Math.max(m,Math.min(mbx.clientWidth-m,x)),Y=Math.max(m,Math.min(mbx.clientHeight-m,y));
+  p.el.style.transform=`translate(${X}px,${Y}px)`;p.el.classList.toggle('edge',X!==x||Y!==y);p.el.classList.toggle('l',X>x);p.el.classList.toggle('r',X<x);p.el.classList.toggle('b',Y<y)}
+ if(pings.length)requestAnimationFrame(movePings)}
+
+/* ---------- turn order: M.turns={on,r,i,l:[{id,init,hid}]}; players only get what isn't hidden ---------- */
+let PT=null,lastTurn='';
+function cleanTurns(){const T=M.turns;if(!T)return null;if(!Array.isArray(T.l)){delete M.turns;return null}const at=T.l.findIndex(e=>e.id===T.i),L=T.l.filter(e=>findTok(e.id));if(L.length!==T.l.length){if(at>=0&&!L.some(e=>e.id===T.i)){const nx=T.l.slice(at).concat(T.l.slice(0,at)).find(e=>L.includes(e));T.i=nx?nx.id:null}T.l=L}return T}
+function turnsPub(){const T=cleanTurns();if(!T||!T.on)return null;const L=T.l.filter(e=>!e.hid);return JSON.stringify({r:T.r,c:L.some(e=>e.id===T.i)?T.i:'?',l:L.map(e=>{const t=findTok(e.id);return{i:e.id,n:String(t.name||'?').slice(0,60),k:kindOf(t.kind)}})})}
+const byInit=(L,e)=>{const v=e.init===''||e.init==null?-1e9:num(e.init),i=L.findIndex(q=>(q.init===''||q.init==null?-1e9:num(q.init))<v);i<0?L.push(e):L.splice(i,0,e)};
+function turnTo(step){const T=cleanTurns();if(!T||!T.l.length)return;let i=T.l.findIndex(e=>e.id===T.i)+step;if(i>=T.l.length){i=0;T.r++}if(i<0){if(T.r<=1)i=0;else{i=T.l.length-1;T.r--}}T.i=T.l[i].id;if(step>0)freshTurn();turnsChanged()}
+function freshTurn(){const t=findTok(M.turns.i);if(t){t.used=0;t.dash=false;t.hist=[]}}
+function turnsChanged(){drawTurnBox();drawMap();saveSoon()}
+const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>',EYEX=EYE.replace('</svg>','<path d="M4 20L20 4"/></svg>');
+function drawTurnBox(){const b=$('#turnbox'),T=cleanTurns();if(b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+ if(!T){b.innerHTML='<div class="sh">Turn order</div><button class="btn" data-tn="new">Set up a fight</button>';return}
+ const rest=allTokens().filter(t=>!T.l.some(e=>e.id===t.id));
+ b.innerHTML=`<div class="sh">Turn order<span>${T.on?'Round '+T.r:'Not started'}</span></div>${T.on?'':'<p class="mut" style="margin-bottom:8px">Type each initiative and they sort themselves. Players see nothing until you begin.</p>'}`+
+  T.l.map((e,i)=>{const t=findTok(e.id);return `<div class="trow${T.on&&e.id===T.i?' now':''}"><input class="in" type="number" inputmode="numeric" data-ti="${esc(e.id)}" value="${esc(e.init??'')}" placeholder="–" aria-label="Initiative for ${esc(t.name)}"><span class="nm2"><span class="dot k-${kindOf(t.kind)}" style="width:10px;height:10px"></span> ${esc(t.name)}</span><button class="ib" data-tup="${esc(e.id)}" ${i?'':'disabled'} title="Move up" aria-label="Move ${esc(t.name)} up">↑</button><button class="ib" data-thid="${esc(e.id)}" aria-pressed="${!!e.hid}" title="${e.hid?'Hidden from players':'Players can see this'}" aria-label="Hide ${esc(t.name)} from players">${e.hid?EYEX:EYE}</button><button class="ib del" data-tdel="${esc(e.id)}" aria-label="Remove ${esc(t.name)}">✕</button></div>`}).join('')+
+  (rest.length?`<select class="in" data-tadd aria-label="Add to turn order">${opt('','+ Add someone…','')}${rest.map(t=>opt(t.id,t.name||'?','')).join('')}</select>`:'')+
+  `<div class="row">${T.on?'<button class="btn" data-tn="prev">Back</button><button class="btn pri" data-tn="next">Next turn</button>':`<button class="btn pri" data-tn="begin" ${T.l.length?'':'disabled'}>Begin round 1</button>`}<button class="btn del" data-tn="end">${T.on?'End fight':'Cancel'}</button></div>`}
+$('#turnbox').addEventListener('click',e=>{const q=e.target.closest('button');if(!q)return;const d=q.dataset,T=M.turns;
+ if(d.tn==='new'){M.turns={on:false,r:1,i:null,l:M.tokens.filter(t=>t.kind!=='npc').map(t=>({id:t.id,init:'',hid:false}))}}
+ else if(!T)return;else if(d.tn==='begin'){T.on=true;T.r=1;T.i=T.l[0].id;freshTurn()}else if(d.tn==='next'){turnTo(1);return}else if(d.tn==='prev'){turnTo(-1);return}
+ else if(d.tn==='end'){if(T.on&&q.dataset.arm!=='1'){q.dataset.arm='1';q.textContent='Sure?';setTimeout(()=>{if(q.isConnected){q.dataset.arm='';q.textContent='End fight'}},2500);return}delete M.turns}
+ else if(d.tup){const i=T.l.findIndex(x=>x.id===d.tup);if(i>0)T.l.splice(i-1,0,T.l.splice(i,1)[0])}else if(d.thid){const x=T.l.find(x=>x.id===d.thid);x.hid=!x.hid}
+ else if(d.tdel){const i=T.l.findIndex(x=>x.id===d.tdel);if(T.i===d.tdel&&T.l.length>1)T.i=(T.l[i+1]||T.l[0]).id;T.l.splice(i,1)}else return;turnsChanged()});
+$('#turnbox').addEventListener('change',e=>{const T=M.turns,d=e.target.dataset;if(!T)return;if(d.ti){const i=T.l.findIndex(x=>x.id===d.ti),x=T.l.splice(i,1)[0];x.init=e.target.value;byInit(T.l,x);
+  /* carry on to the next empty box once the list has re-sorted */ setTimeout(()=>{const a=document.activeElement,id=a&&a.dataset?a.dataset.ti:null;if(a&&a.blur)a.blur();turnsChanged();const n=id&&$(`[data-ti="${CSS.escape(id)}"]`);if(n){n.focus();n.select()}},0)}
+ else if('tadd' in d&&e.target.value){byInit(T.l,{id:e.target.value,init:'',hid:false});e.target.blur();turnsChanged()}});
+function drawTurns(){const el=$('#tstrip'),pl=isPlayer();let D=null;if(pl)D=PT;else{const T=cleanTurns();if(T&&T.on)D={r:T.r,c:T.i,l:T.l.map(e=>{const t=findTok(e.id);return{i:e.id,n:t.name,k:kindOf(t.kind),h:e.hid}})}}
+ $('.stage').classList.toggle('fight',!!D);el.hidden=!D;if(!D){lastTurn='';el.dataset.k='';return}
+ const mine=pl&&String(ed.viewer)===String(D.c),key=JSON.stringify([D,mine]);if(el.dataset.k!==key){el.dataset.k=key;const old=el.querySelector('.tl');const sx=old?old.scrollLeft:0;
+  el.innerHTML=`<span class="trd">Round<b>${num(D.r,1)}</b></span><div class="tl">${D.c==='?'?'<span class="tc now">Someone else</span>':''}${D.l.map(q=>`<button class="tc${q.i===D.c?' now':''}${q.h?' hidn':''}" data-tgo="${esc(q.i)}"><span class="dot k-${kindOf(q.k)}"></span>${mine&&q.i===D.c?'Your turn!':esc(q.n)}</button>`).join('')}</div>${pl?'':'<button class="ib" data-tnext title="Next turn" aria-label="Next turn" style="background:var(--ink);color:#151b44;font-weight:700">Next</button>'}`;
+  const L=el.querySelector('.tl'),n=el.querySelector('.now');L.scrollLeft=sx;if(n)L.scrollTo({left:n.offsetLeft-L.offsetLeft-8,behavior:'smooth'})}
+ const tk=D.r+'|'+D.c;if(tk!==lastTurn){lastTurn=tk;if(mine){toast('It\'s your turn!');try{navigator.vibrate&&navigator.vibrate([60,60,60])}catch(e){}}}}
+$('#tstrip').addEventListener('click',e=>{if(e.target.closest('[data-tnext]')){turnTo(1);return}const b=e.target.closest('[data-tgo]');if(!b)return;const t=findTok(b.dataset.tgo),f=t&&tokFloor(t.id);if(!t)return;if(isPlayer()&&!mbx.querySelector(`[data-tok="${CSS.escape(String(t.id))}"]`))return;if(f.id!==M.cur)switchFloor(f.id);centerOn(t)});
+
 /* ---------- selection panel ---------- */
 let propSnap=null;
 function stillThere(s){return s&&({token:M.tokens,light:M.lights,door:M.doors,prop:M.props}[s.kind]||[]).includes(s.ref)}
 const lightRow=(L,b='lb',d='ld')=>`<div class="row" style="margin-top:2px"><label class="f">Bright ft<input class="in" type="number" inputmode="numeric" step="5" data-p="${b}" value="${num(L.b,4)*5}"></label><label class="f">Dim ft<input class="in" type="number" inputmode="numeric" step="5" data-p="${d}" value="${num(L.d,4)*5}"></label></div>`;
 function drawProps(){const el=$('#props'),s=ed.sel;
  if(!stillThere(s)){ed.sel=null;$('#selwrap').hidden=true;return}
- $('#selwrap').hidden=false;const o=s.ref;
+ $('#selwrap').hidden=false;const o=s.ref;$('#selcopy').hidden=s.kind==='door';
  if(s.kind==='token'){$('#selh').textContent='Token';el.innerHTML=`
   <div class="row" style="margin-top:0"><label class="f">Name<input class="in" data-p="name" value="${esc(o.name)}"></label><label class="f" style="flex:.8">Side<select class="in" data-p="kind">${['pc','ally','enemy','npc'].map(k=>opt(k,KL[k],kindOf(o.kind))).join('')}</select></label></div>
   <div class="row"><label class="f">Speed ft<input class="in" type="number" inputmode="numeric" step="5" data-p="speed" value="${esc(o.speed??30)}"></label><label class="f">Darkvision ft<input class="in" type="number" inputmode="numeric" step="5" data-p="dv" value="${esc(o.dv??0)}"></label></div>
@@ -976,7 +1083,7 @@ function drawViewer(){const T=allTokens(),cur=me(),many=M.floors.length>1;const 
 for(const id of ['#viewer','#viewer2'])$(id).onchange=e=>{ed.viewer=e.target.value;sel=false;if(!walking)followViewer();drawViewer();drawMap();drawProps();saveSoon();if(ed.mode==='play')centerOn(me())};
 $('#pv').onchange=e=>{ed.preview=e.target.checked;drawMap();saveSoon()};
 function setMode(m){ed.mode=m;for(const b of $$('[data-emode]'))b.setAttribute('aria-pressed',String(b.dataset.emode===m));
- const play=m==='play';$('#app').classList.toggle('play',play);$('#editpanel').hidden=play;$('#playpanel').hidden=!play;
+ const play=m==='play';$('#app').classList.toggle('play',play);$('#editpanel').hidden=play;$('#playpanel').hidden=!play;(play?$('#playpanel'):$('#tab-party')).appendChild($('#turnbox'));drawTurnBox();
  sel=false;edrag=null;pdrag=null;clearHover();updUndo();drawMap();if(play)centerOn(me())}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-emode]');if(b)setMode(b.dataset.emode)});
 $('#sheet').onclick=()=>$('#side').classList.toggle('open');
@@ -986,13 +1093,15 @@ addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(documen
  if(typing)return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
  if(mod&&k==='z'){e.preventDefault();if(ed.mode==='edit')e.shiftKey?doRedo():doUndo();return}
  if(mod&&k==='y'){e.preventDefault();if(ed.mode==='edit')doRedo();return}
+ if(mod&&k==='c'&&ed.mode==='edit'&&!isPlayer()){if(copySel())e.preventDefault();return}
+ if(mod&&k==='v'&&ed.mode==='edit'&&!isPlayer()&&ed.clip){e.preventDefault();startStamp();return}
  if(mod)return;
  if(k==='+'||k==='='){setZoom(zoom*1.25);return}if(k==='-'){setZoom(zoom/1.25);return}if(k==='0'){fit();return}
  if((k==='pageup'||k==='pagedown')&&!isPlayer()){e.preventDefault();stepFloor(k==='pageup'?1:-1);return}
  if(k==='m'){setMeas(!meas.on);return}if(k==='escape'&&meas.on){setMeas(false);return}
  if(ed.mode!=='edit')return;
  if(k==='q'){rotate(e.shiftKey?-1:1);drawProps();return}
- if(k==='delete'||k==='backspace'){delSel();return}if(k==='escape'){setSel(null);drawMap();return}
+ if(k==='delete'||k==='backspace'){delSel();return}if(k==='escape'){if(ed.tool==='copy')setTool('select',true);setSel(null);drawMap();return}
  const t=TOOLS.find(t=>t!=='|'&&t[2].toLowerCase()===k);if(t)setTool(t[0])});
 addEventListener('keyup',e=>{if(e.key===' ')spaceDown=false});
 
@@ -1019,7 +1128,7 @@ function playMove(e){if(!pdrag||e.pointerId!==pdrag.id)return;if(!pdrag.moved&&M
  if(R&&R.has(k)){hv.setAttribute('x',p.x*C+3);hv.setAttribute('y',p.y*C+3);$('#mstat').textContent=`Moving ${R.get(k)*5} ft`}else hv.setAttribute('x',-99)}
 function endDrag(e,cancel){if(!pdrag)return;const d=pdrag;pdrag=null;if(d.moved){justDragged=true;setTimeout(()=>{justDragged=false},0);
  const p=ptr(e),k=p.x+','+p.y;if(!cancel&&R&&R.has(k)){doMove(p.x,p.y,R.get(k));return}}drawMap()}
-mbx.addEventListener('click',e=>{if(ed.mode!=='play'||justDragged||walking||meas.on)return;const tg=document.elementFromPoint(e.clientX,e.clientY)||e.target;const dr=tg.closest('[data-door]');if(dr){toggleDoor(+dr.dataset.door);return}
+mbx.addEventListener('click',e=>{if(ed.mode!=='play'||justDragged||walking||meas.on||held)return;const tg=document.elementFromPoint(e.clientX,e.clientY)||e.target;const dr=tg.closest('[data-door]');if(dr){toggleDoor(+dr.dataset.door);return}
  const c=tg.closest('[data-cell]');if(c&&R){const [x,y]=c.dataset.cell.split(',').map(Number);doMove(x,y,R.get(c.dataset.cell));return}
  if(!tg.closest('[data-tok]')&&sel){sel=false;drawMap()}});
 $('#dash').onchange=e=>{const t=me();if(!t)return;t.dash=e.target.checked;drawMap();saveSoon()};
@@ -1050,7 +1159,7 @@ const WORDS=['WOLF','OWL','DRAKE','RAVEN','STAG','BOAR','LYNX','TOAD','MOTH','HA
 const mkCode=()=>WORDS[Math.random()*WORDS.length|0]+'-'+(100+Math.random()*900|0);
 const cleanCode=s=>{const m=String(s||'').toUpperCase().match(/([A-Z]{2,8})[^A-Z0-9]*(\d{3})/);return m?m[1]+'-'+m[2]:''};
 const myPlayer=()=>PARTY&&SES&&PARTY.players.find(p=>p.id===SES.pid);
-const RT={tok:{},doors:{},fog:{},players:{},pub:{},meta:null};   // what the server last had, as far as we know
+const RT={tok:{},doors:{},fog:{},players:{},pub:{},meta:null,turns:null};   // what the server last had, as far as we know
 const NET={ready:false,code:null,user:null,unsub:[],tm:0,floorAt:0,fogAt:0,f:null,floorOff:null,pend:{},index:{},myParty:null,live:false,n:0};
 const signedIn=()=>!!(NET.user&&!NET.user.isAnonymous);
 const canon=o=>o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>k+':'+canon(o[k]))+'}':JSON.stringify(o??null);
@@ -1133,6 +1242,7 @@ function netPush(){clearTimeout(NET.tm);NET.tm=0;if(!NET.ready)return;const up={
   for(const id in RT.pub)if(!floorOf(id)){up['floors/'+id]=null;up['doors/'+id]=null;delete RT.pub[id];delete RT.doors[id]}if(any)NET.floorAt=now}
  else NET.tm=setTimeout(netPush,820-(now-NET.floorAt));
  if(PARTY)for(const p of PARTY.players){const r=RT.players[p.id];if(r&&(r.token||null)!==(p.token||null)){up[`players/${p.id}/token`]=p.token||null;r.token=p.token||null}}
+ const tp=turnsPub();if(tp!==RT.turns){up.turns=tp;RT.turns=tp}
  const mt=RT.meta;if(mt){if(CL.mid&&mt.mid!==CL.mid){up['meta/mid']=CL.mid;mt.mid=CL.mid}const nm=String(M.name||'').slice(0,80);if(mt.map!==nm){up['meta/map']=nm;mt.map=nm}}
  sendParty(up)}
 
@@ -1141,13 +1251,13 @@ const busy=()=>walking||!!pdrag;
 function got(kind,v){NET.pend[kind]={v};if(!busy())drain()}
 setInterval(()=>{if(!busy()&&Object.keys(NET.pend).length)drain()},150);
 function drain(){const P=NET.pend;NET.pend={};if(!NET.ready)return;for(const k of ['players','tok','doors','fog','pub'])if(P[k]&&NET.ready)({players:gotPlayers,tok:gotTok,doors:gotDoors,fog:gotFog,pub:gotPub})[k](P[k].v);netDraw()}
-let ndq=false;function netDraw(){if(ndq)return;ndq=true;requestAnimationFrame(()=>{ndq=false;if(!SES)return;if(busy()){setTimeout(netDraw,120);return}if(!edrag&&!pinch)drawMap();if(ed.sel&&!stillThere(ed.sel))drawProps();drawViewer();drawParty()})}
+let ndq=false;function netDraw(){if(ndq)return;ndq=true;requestAnimationFrame(()=>{ndq=false;if(!SES)return;if(busy()){setTimeout(netDraw,120);return}if(!edrag&&!pinch)drawMap();if(ed.sel&&!stillThere(ed.sel))drawProps();drawViewer();drawParty();if(!isPlayer())drawTurnBox()})}
 const myTok=()=>{const p=RT.players[SES&&SES.pid];return p&&p.token?String(p.token):null};
 function placeTok(id){const r=RT.tok[id];if(!r||!r.pos||!r.info)return;const o=org(),home=M.floors.find(f=>floorData(f).tokens.some(t=>String(t.id)===id)),f=floorOf(r.pos.f);
  if(!f){if(isPlayer()&&home){const A=floorData(home).tokens;A.splice(A.findIndex(t=>String(t.id)===id),1)}return}
  let t=home&&floorData(home).tokens.find(t=>String(t.id)===id);if(!t)t={id};else if(home!==f){const A=floorData(home).tokens;A.splice(A.indexOf(t),1)}if(home!==f)floorData(f).tokens.push(t);
  Object.assign(t,{name:r.info.name,kind:r.info.kind,speed:r.info.speed,dv:r.info.dv});if(r.info.light)t.light=Object.assign({},r.info.light);else delete t.light;
- const x=num(r.pos.x)+o.x,y=num(r.pos.y)+o.y;if(t.x!==x||t.y!==y||home!==f)t.hist=[];Object.assign(t,{x,y,used:num(r.pos.used),dash:!!r.pos.dash})}
+ const x=num(r.pos.x)+o.x,y=num(r.pos.y)+o.y;if(t.x!==x||t.y!==y||home!==f||num(r.pos.used)!==num(t.used))t.hist=[];Object.assign(t,{x,y,used:num(r.pos.used),dash:!!r.pos.dash})}
 function dropTok(id){for(const f of M.floors){const A=floorData(f).tokens,i=A.findIndex(t=>String(t.id)===id);if(i>=0)A.splice(i,1)}}
 function gotTok(v){v=v||{};const old=RT.tok;RT.tok=v;for(const id in v)if(!old[id]||canon(v[id])!==canon(old[id]))placeTok(id);for(const id in old)if(!v[id])dropTok(id);if(isPlayer())followOwn()}
 function putDoors(f){const D=floorData(f),r=RT.doors[f.id];if(!r)return;const o=org();for(const d of D.doors){const k=dKey(d,o);if(k in r)d.open=r[k]}}
@@ -1182,13 +1292,17 @@ function gotPub(s){let v;try{v=JSON.parse(s)}catch(e){return}if(!v)return;const 
  if(first)requestAnimationFrame(()=>{drawMap();if(!same)fit();centerOn(me())})}
 function netClimb(st){const id=myTok(),t=me(),r=RT.tok[id];if(!r)return;const f=foot(st),p={f:st.to,x:num(st.lx)+Math.min(t.x-st.x,f.w-1),y:num(st.ly)+Math.min(t.y-st.y,f.h-1),used:num(t.used),dash:!!t.dash};netPush();
  r.pos=p;NET.landing=true;sendParty({[`tokens/${id}/pos`]:p});placeTok(id);followOwn()}
+let pingSeen=null;
+function sendPing(q){if(!NET.ready||!F)return;const u=NET.user.uid;pingSeen=pingSeen||{};pingSeen[u]=-1;F.D.set(pty('ping/'+u),Object.assign({t:F.D.serverTimestamp()},q)).catch(()=>toast('Pings need the newest Firebase rules.'))}
+function gotPings(v){v=v||{};const first=!pingSeen;pingSeen=pingSeen||{};for(const u in v){const q=v[u],own=u===(NET.user&&NET.user.uid);if(!first&&!own&&q&&q.t!==pingSeen[u]&&Number.isFinite(q.x)&&Number.isFinite(q.y))showPing({f:q.f,x:q.x,y:q.y,n:String(q.n||'?')});pingSeen[u]=q&&q.t}}
 function online(){if(!NET.live||!NET.ready||!isPlayer()||!F)return;const o=pty('players/'+SES.pid+'/online');F.D.onDisconnect(o).set(false).catch(()=>{});F.D.set(o,true).catch(()=>{})}
 
 /* ---- starting and leaving ---- */
 function netStop(){clearTimeout(NET.tm);NET.tm=0;NET.ready=false;NET.greet=false;NET.unsub.forEach(f=>f());NET.unsub=[];subOff();NET.pend={};NET.f=NET.f0=null;NET.loading=NET.landing=false;
- if(NET.code&&isPlayer()&&F&&RT.players[SES.pid])F.D.set(pty('players/'+SES.pid+'/online'),false).catch(()=>{});NET.code=null;PARTY=null;Object.assign(RT,{tok:{},doors:{},fog:{},players:{},pub:{},meta:null})}
+ if(NET.code&&isPlayer()&&F&&RT.players[SES.pid])F.D.set(pty('players/'+SES.pid+'/online'),false).catch(()=>{});NET.code=null;PARTY=null;Object.assign(RT,{tok:{},doors:{},fog:{},players:{},pub:{},meta:null,turns:null});PT=null}
 function listen(){const lost=()=>{if(isPlayer())leave('You are no longer in this party.')},on=(p,k)=>NET.unsub.push(F.D.onValue(pty(p),s=>got(k,s.val()),lost));
- NET.unsub.push(F.D.onValue(pty('meta'),s=>{if(NET.ready)gotMeta(s.val())},()=>{}));on('players','players');on('tokens','tok');on('doors','doors');if(!isPlayer())on('fog','fog');setTimeout(()=>{NET.greet=true},1500)}
+ NET.unsub.push(F.D.onValue(pty('meta'),s=>{if(NET.ready)gotMeta(s.val())},()=>{}));on('players','players');on('tokens','tok');on('doors','doors');if(!isPlayer())on('fog','fog');pingSeen=null;NET.unsub.push(F.D.onValue(pty('ping'),s=>gotPings(s.val()),()=>{}));
+ if(isPlayer())NET.unsub.push(F.D.onValue(pty('turns'),s=>{try{PT=JSON.parse(s.val()||'null')}catch(e){PT=null}drawTurns()},()=>{}));setTimeout(()=>{NET.greet=true},1500)}
 async function startParty(name){await signIn();if(NET.myParty)return resumeParty(true);if(!CL.mid)newMid();CL.touched=true;await cloudSave();const u=NET.user.uid;let code=null;
  for(let i=0;i<8&&!code;i++){const c=mkCode();if(!(await F.D.get(R_('parties/'+c+'/meta'))).exists())code=c}if(!code)throw new Error('no code');
  const v={meta:{dm:u,name:name||'DM',map:String(M.name||'').slice(0,80),mid:CL.mid,at:Date.now()},tokens:{},doors:{},floors:{},fog:{}},pcs=new Set();
@@ -1198,8 +1312,8 @@ async function startParty(name){await signIn();if(NET.myParty)return resumeParty
 async function resumeParty(keep){await signIn();const code=NET.myParty||(SES&&SES.code);if(!code)return;const m=(await F.D.get(R_('parties/'+code+'/meta'))).val();
  if(!m||m.dm!==NET.user.uid){await F.D.set(R_('users/'+NET.user.uid+'/party'),null);SES={role:'dm',name:'',code:null};sesSave();applySession();toast('That party no longer exists.');return}
  if(!keep&&m.mid&&m.mid!==CL.mid)await openMap(m.mid);await enterDM(code)}
-async function enterDM(code){netStop();NET.code=code;const g=async p=>(await F.D.get(pty(p))).val();const [meta,tok,doors,fog,players,floors]=await Promise.all(['meta','tokens','doors','fog','players','floors'].map(g));
- Object.assign(RT,{meta,tok:tok||{},doors:doors||{},fog:fog||{},players:players||{},pub:floors||{}});SES={role:'dm',name:meta.name,code};sesSave();PARTY={code,dm:meta.name,players:[]};NET.ready=true;gotPlayers(RT.players);
+async function enterDM(code){netStop();NET.code=code;const g=async p=>{try{return(await F.D.get(pty(p))).val()}catch(e){if(p==='turns')return null;throw e}};const [meta,tok,doors,fog,players,floors,turns]=await Promise.all(['meta','tokens','doors','fog','players','floors','turns'].map(g));
+ Object.assign(RT,{meta,tok:tok||{},doors:doors||{},fog:fog||{},players:players||{},pub:floors||{},turns:turns||null});SES={role:'dm',name:meta.name,code};sesSave();PARTY={code,dm:meta.name,players:[]};NET.ready=true;gotPlayers(RT.players);
  if(meta.mid===CL.mid){for(const id in RT.tok)if(findTok(id)){const i=infoOf(findTok(id));RT.tok[id].info=Object.assign({},RT.tok[id].info);const keep=RT.tok[id].info;RT.tok[id].info=i;placeTok(id);RT.tok[id].info=keep}for(const f of M.floors)putDoors(f);for(const id in RT.fog)putFog(id)}
  listen();applySession();netSoon()}
 async function joinParty(code,name){await need();if(!NET.user)await F.A.signInAnonymously(F.auth);const u=F.auth.currentUser;NET.user=u;const meta=(await F.D.get(R_('parties/'+code+'/meta'))).val();if(!meta){toast('No party with the code '+code+'.');return false}
@@ -1276,7 +1390,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden){if(CL.tm)cloudSave(
 load();if(true){normMap();ensureRoom()}if(!ed.clr||typeof ed.clr!=='object')ed.clr={tiles:true,walls:true,props:true,lights:true,tokens:true};normMap();if(!TN[ed.tool])ed.tool='paint';if(!PROPS[ed.propT])ed.propT='bed';
 $('#pv').checked=!!ed.preview;$('#under').checked=!!ed.under;
 for(const b of $$('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===ed.tool));
-setTab(['build','props','map','party'].includes(ed.tab)?ed.tab:'build');drawPal();drawOpts();drawSettings();drawViewer();drawProps();
+setTab(['build','props','map','party'].includes(ed.tab)?ed.tab:'build');drawGroups();drawPal();drawOpts();drawSettings();drawViewer();drawProps();
 bootNet();
 addEventListener('pagehide',saveNow);
 }
