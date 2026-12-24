@@ -129,6 +129,7 @@ svg.map .t-dots{fill:url(#m-dots)}svg.map .t-wave{fill:url(#m-wave)}svg.map .t-p
 .ghost{opacity:.5;pointer-events:none}#pghost{pointer-events:none}.gh{opacity:.72}.gh2{opacity:.45}
 .ko{fill:rgba(214,48,49,.32);stroke:#d63031;stroke-width:2.4;stroke-linejoin:round}.kl{fill:none;stroke:#d63031;stroke-width:8;stroke-linecap:round;opacity:.8}
 .rprev{fill:rgba(91,79,214,.15);stroke:var(--acc);stroke-width:2;stroke-dasharray:6 4;pointer-events:none}
+.rprev.er{fill:rgba(214,48,49,.25);stroke:#d63031}
 .selR{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-dasharray:5 3;pointer-events:none}
 .selE{stroke:var(--acc);stroke-width:8;opacity:.45;stroke-linecap:round;fill:none;pointer-events:none}
 .lg{display:grid;gap:6px;padding:8px 0 0}
@@ -360,8 +361,8 @@ const SAMPLE={name:'The Old Watchpost',note:'',ambient:'dark',w:22,h:14,
  tokens:[{id:'me',name:'You',kind:'pc',x:4,y:4,speed:30,dv:60},{id:'g1',name:'Goblin',kind:'enemy',x:18,y:3,speed:30,dv:60},{id:'n1',name:'Old Merchant',kind:'npc',x:5,y:11,speed:25,dv:0,light:{b:4,d:4}}],
  explored:[]};
 let M=null;
-const UIK=['under','sq','clr','tool','terrain','shape','doorType','doorOpen','lightB','lightD','tokKind','tokName','tokSpeed','tokDv','preview','viewer','propT','propRot','tab'];
-const ed={under:true,sq:false,clr:{tiles:true,walls:true,props:true,lights:true,tokens:true},mode:'edit',tool:'paint',terrain:'.',shape:'brush',doorType:'door',doorOpen:false,lightB:20,lightD:20,tokKind:'enemy',tokName:'Goblin',tokSpeed:30,tokDv:60,preview:false,viewer:'me',propT:'bed',propRot:0,tab:'build',sel:null};
+const UIK=['ebx','under','sq','clr','tool','terrain','shape','doorType','doorOpen','lightB','lightD','tokKind','tokName','tokSpeed','tokDv','preview','viewer','propT','propRot','tab'];
+const ed={ebx:{tiles:true,walls:true,props:true,lights:true,tokens:false},under:true,sq:false,clr:{tiles:true,walls:true,props:true,lights:true,tokens:true},mode:'edit',tool:'paint',terrain:'.',shape:'brush',doorType:'door',doorOpen:false,lightB:20,lightD:20,tokKind:'enemy',tokName:'Goblin',tokSpeed:30,tokDv:60,preview:false,viewer:'me',propT:'bed',propRot:0,tab:'build',sel:null};
 let undoS=[],redoS=[];
 function load(){try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o&&o.map&&Array.isArray(o.map.rows)){M=o.map;Object.assign(CL,{mid:o.mid||null,owner:o.owner||null,rev:num(o.rev),touched:!!o.touched});if(o.ui)for(const k of UIK)if(o.ui[k]!=null)ed[k]=o.ui[k];return}}catch(e){}
  M=JSON.parse(JSON.stringify(SAMPLE))}
@@ -512,7 +513,7 @@ function computeVis(w,h){V=new Map();VP=null;LP=[];VIEWS=[];const vs=viewers();i
     for(const L of LP){const d=Math.hypot(px-L.cx,py-L.cy);if(d<=L.r&&inPoly(L.P,px,py))lv=Math.max(lv,d<=L.b?2:1)}
     if(lv===0&&Math.hypot(px-ox,py-oy)<=dvR)lv=.5;if(lv>best)best=lv}
    if(x===t.x&&y===t.y)best=Math.max(best,.5);if(best>0)Vt.set(x+','+y,best)}
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!opq(cellAt(x,y)))continue;let lv=0;for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]])lv=Math.max(lv,Vt.get((x+dx)+','+(y+dy))||0);if(lv)Vt.set(x+','+y,-lv)}
+  for(const [q,v] of [...Vt]){const [x,y]=q.split(',').map(Number);for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]){const a=x+dx,b=y+dy;if(a<0||b<0||a>=w||b>=h||!opq(cellAt(a,b)))continue;const n=a+','+b;if(!(-(Vt.get(n)||0)>=v))Vt.set(n,-v)}}
   for(const q of SP){if(inFoot(q.p,ox,oy))continue;let lv=0;for(const [px,py] of q.pts)lv=Math.max(lv,level(px,py));
    for(let y=q.f.y;y<q.f.y+q.f.h;y++)for(let x=q.f.x;x<q.f.x+q.f.w;x++){if(opq(cellAt(x,y)))continue;if(lv)Vt.set(x+','+y,-lv);else Vt.delete(x+','+y)}}
   VIEWS.push({t,V:Vt,VP:P,VIS:{amb,dvR,ox,oy}})}
@@ -555,7 +556,7 @@ function drawMap(){const box=mbx,m=M;
  const t=me();R=(play&&sel&&t)?reach(t):null;
  box.classList.toggle('edit',!play);for(const c of [...box.classList])if(c.startsWith('t-'))box.classList.remove(c);if(!play)box.classList.add('t-'+ed.tool);
  let fl='',ter='',rk='',ro='',wl='',wd='',dr='',hit='',lt='',lr='',exr='',rockv='',dm='',dv='',rc='',tk='',sl='',pl='',ph='',nt='',gr='';
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=cellAt(x,y),X=x*C,Y=y*C,k=x+','+y;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=cellAt(x,y);if(c===' '&&!play&&!prev)continue;const X=x*C,Y=y*C,k=x+','+y;
   if(c==='#'){rk+=`M${X} ${Y}h${C}v${C}h-${C}z`;[[0,-1,`M${X} ${Y}h${C}`],[0,1,`M${X} ${Y+C}h${C}`],[-1,0,`M${X} ${Y}v${C}`],[1,0,`M${X+C} ${Y}v${C}`]].forEach(([dx,dy,p])=>{if(!opq(cellAt(x+dx,y+dy))&&ex((x+dx)+','+(y+dy)))ro+=p})}
   else if(c!==' '){fl+=`<rect x="${X}" y="${Y}" width="${C}" height="${C}"/>`;const cls=TCLS[c];if(cls){ter+=`<rect class="${cls}" x="${X}" y="${Y}" width="${C}" height="${C}"/>`;if(c!=='o')gr+=`M${X} ${Y}h${C}v${C}h-${C}z`}
    if(c==='c'){const a=C*.1,z=C-2*a;ter+=`<rect class="cr" x="${X+a}" y="${Y+a}" width="${z}" height="${z}"/><path class="cr" d="M${X+a} ${Y+a}L${X+a+z} ${Y+a+z}M${X+a+z} ${Y+a}L${X+a} ${Y+a+z}"/>`}}
@@ -625,8 +626,10 @@ function setZoom(z,cx,cy){z=Math.max(.25,Math.min(3,z));const svg=mbx.querySelec
  zoom=z;drawMap();const s2=mbx.querySelector('svg').getBoundingClientRect(),C=CS();
  mbx.scrollLeft+=(s2.left+mx*C)-cx;mbx.scrollTop+=(s2.top+my*C)-cy}
 function fit(){const W=mbx.clientWidth,H=mbx.clientHeight;if(!W){requestAnimationFrame(fit);return}const nr=W<760;
- let z=nr?(W-24)/(M.w*36):Math.min((W-60)/(M.w*36),(H-60)/(M.h*36));if(nr)z=Math.max(z,.75);zoom=Math.max(.25,Math.min(2,z));drawMap();
- if(nr){const t=me();if(t)centerOn(t);else mbx.scrollTo(0,0)}else mbx.scrollTo(0,0)}
+ if(isPlayer()){zoom=nr?.85:1;drawMap();centerOn(me()||{x:M.w/2,y:M.h/2});return}
+ /* fit what's been built, not the empty grid around it */
+ const cb=contentBox()||{x0:M.w/2-12,y0:M.h/2-8,x1:M.w/2+11,y1:M.h/2+7},bw=cb.x1-cb.x0+3,bh=cb.y1-cb.y0+3,mid={x:(cb.x0+cb.x1)/2,y:(cb.y0+cb.y1)/2};
+ let z=nr?(W-24)/(bw*36):Math.min((W-40)/(bw*36),(H-40)/(bh*36));if(nr)z=Math.max(z,.75);zoom=Math.max(.25,Math.min(1.6,z));drawMap();centerOn(nr&&me()?me():mid)}
 function centerOn(t){if(!t)return;const svg=mbx.querySelector('svg');if(!svg)return;const C=CS(),s=svg.getBoundingClientRect(),b=mbx.getBoundingClientRect();
  mbx.scrollLeft+=(s.left+(t.x+.5)*C)-(b.left+mbx.clientWidth/2);mbx.scrollTop+=(s.top+(t.y+.5)*C)-(b.top+mbx.clientHeight/2)}
 $('#zin').onclick=()=>setZoom(zoom*1.25);$('#zout').onclick=()=>setZoom(zoom/1.25);$('#zl').onclick=fit;
@@ -653,10 +656,11 @@ const ICON={pan:'<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3
  lights:'<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
  tokens:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4H4v12h1" stroke-dasharray="3 2.4"/>',
+ erasebox:'<rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 2.4"/><path d="M9 9l6 6M15 9l-6 6"/>',
  erase:'<path d="M4 16l9.5-9.5 6 6L13 19H7z"/><path d="M9 11.5l6 6M7 19h13"/>'};
-const TOOLS=[['select','Select','V'],['pan','Move view','H'],'|',['paint','Brush','B'],['rect','Rectangle','U'],['oval','Circle','O'],['fill','Fill','F'],['room','Room','R'],['walls','Walls','W'],['doors','Doors','D'],'|',['props','Props','P'],['lights','Lights','L'],['tokens','Tokens','T'],'|',['copy','Copy area','C'],['erase','Erase','E']];
+const TOOLS=[['select','Select','V'],['pan','Move view','H'],'|',['paint','Brush','B'],['rect','Rectangle','U'],['oval','Circle','O'],['fill','Fill','F'],['room','Room','R'],['walls','Walls','W'],['doors','Doors','D'],'|',['props','Props','P'],['lights','Lights','L'],['tokens','Tokens','T'],'|',['copy','Copy area','C'],['erase','Erase','E'],['erasebox','Erase box','X']];
 const TN={};for(const t of TOOLS)if(t!=='|')TN[t[0]]=t[1];
-const TG={paint:'g',rect:'g',oval:'g',fill:'g',room:'w',walls:'w',doors:'w'},TREP={g:'paint',w:'room'};
+const TG={paint:'g',rect:'g',oval:'g',fill:'g',room:'w',walls:'w',doors:'w',erase:'e',erasebox:'e'},TREP={g:'paint',w:'room',e:'erase'};
 $('#tools').innerHTML=TOOLS.map(t=>t==='|'?'<span class="vr"></span>':`<button class="tool" ${TG[t[0]]?`data-g="${TG[t[0]]}"`:''} data-tool="${t[0]}" title="${t[1]} (${t[2]})" aria-label="${t[1]}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg></button>`).join('');
 const tsv=inner=>`<svg class="paper" viewBox="0 0 36 36" aria-hidden="true">${inner}</svg>`;
 const tileSw=c=>c==='#'?'<rect class="rk" width="36" height="36"/>':c===' '?'<rect width="36" height="36" fill="#101118"/><path d="M12 0V36M24 0V36M0 12H36M0 24H36" stroke="rgba(201,195,255,.3)"/>':c==='o'?'<rect class="t-pit" width="36" height="36"/>':`<rect class="fl" width="36" height="36"/>${TCLS[c]?`<rect class="${TCLS[c]}" width="36" height="36"/>`:''}${c==='c'?'<rect class="cr" x="4" y="4" width="28" height="28"/><path class="cr" d="M4 4L32 32M32 4L4 32"/>':''}`;
@@ -683,6 +687,7 @@ function drawOpts(){const T=ed.tool;let h='';
  else if(T==='lights')h=`<div class="row" style="margin-top:0"><label class="f">Bright ft<input class="in" type="number" inputmode="numeric" step="5" data-o="lb" value="${esc(ed.lightB)}"></label><label class="f">Dim ft<input class="in" type="number" inputmode="numeric" step="5" data-o="ld" value="${esc(ed.lightD)}"></label></div>`;
  else if(T==='tokens')h=`<div class="row" style="margin-top:0"><label class="f">Name<input class="in" data-o="tname" value="${esc(ed.tokName)}"></label></div><div class="row"><label class="f">Speed ft<input class="in" type="number" inputmode="numeric" step="5" data-o="tspd" value="${esc(ed.tokSpeed)}"></label><label class="f">Darkvision ft<input class="in" type="number" inputmode="numeric" step="5" data-o="tdv" value="${esc(ed.tokDv)}"></label></div>`;
  else if(T==='copy')h=ed.stamp&&ed.clip?`<p class="mut">${narrow()?'Tap':'Click'} the map to paste, as many times as you like.</p><div class="row"><button class="btn" data-flip="h">Flip ↔</button><button class="btn" data-flip="v">Flip ↕</button></div><div class="row"><button class="btn" data-stop="1">Done</button><button class="btn" data-stop="2">Copy another area</button></div>`:`<p class="mut">Drag a box around what you want to copy: tiles, walls, doors, props and lights. Tokens are left out.</p>${ed.clip?'<div class="row"><button class="btn" data-stop="3">Paste last copy</button></div>':''}`;
+ else if(T==='erasebox')h=`<p class="mut">Drag a box to erase what's ticked inside it.</p><div class="clr">${[['tiles','Tiles'],['walls','Walls & doors'],['props','Props'],['lights','Lights'],['tokens','Tokens']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-ebx="${k}" ${ed.ebx[k]?'checked':''}> ${l}</label>`).join('')}</div>`;
  else if(T==='erase')h=`<p class="mut">Erases the top layer first: tokens, lights and props, then walls and doors, then tiles. A drag sticks to the layer it started on. Right-click erases with any tool.</p><div class="sh" style="margin-top:12px">Clear all</div><div class="clr">${[['tiles','Tiles'],['walls','Walls & doors'],['props','Props'],['lights','Lights'],['tokens','Tokens']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-clr="${k}" ${ed.clr[k]?'checked':''}> ${l}</label>`).join('')}</div><button class="btn danger" data-clear style="width:100%">Clear all</button>`;
  else if(T==='select')h='<p class="mut">Tap something to edit it. Drag to move tokens, props and lights.</p>';
  else if(T==='pan')h='<p class="mut">Drag to look around. Also: Space + drag, middle mouse, or two fingers.</p>';
@@ -692,10 +697,10 @@ $$('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function drawGroups(){if(TG[ed.tool])TREP[TG[ed.tool]]=ed.tool;for(const b of $$('#tools [data-g]'))b.classList.toggle('gshow',TREP[b.dataset.g]===b.dataset.tool)}
 function fly(g){const f=$('#gfly');if(!g||(f.classList.contains('open')&&f.dataset.for===g)){f.classList.remove('open');return}f.dataset.for=g;f.innerHTML=TOOLS.filter(t=>t!=='|'&&TG[t[0]]===g).map(t=>`<button class="tool" data-fly="${t[0]}" aria-pressed="${ed.tool===t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg>${t[1]}</button>`).join('');f.classList.add('open')}
 $('#gfly').onclick=e=>{const b=e.target.closest('[data-fly]');if(b){setTool(b.dataset.fly);fly()}};
-function setTool(k,fromPal){if(!TN[k])return;if(meas.on)setMeas(false);ed.tool=k;ed.stamp=false;drawGroups();if(k!=='erase')$('#clearbar').hidden=true;for(const b of $$('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===k));
+function setTool(k,fromPal){if(!TN[k])return;if(meas.on)setMeas(false);ed.tool=k;ed.stamp=false;drawGroups();if(k!=='erase'&&k!=='erasebox')$('#clearbar').hidden=true;for(const b of $$('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===k));
  if(!fromPal){if(k==='props')setTab('props');else if(!['select','pan','erase'].includes(k))setTab('build')}
  drawPal();drawOpts();drawMap();saveSoon()}
-$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;if(b.dataset.tool==='erase'&&ed.tool==='erase'&&!meas.on){$('#clearbar').hidden=!$('#clearbar').hidden;return}setTool(b.dataset.tool);fly(narrow()?b.dataset.g:null)});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;if(TG[b.dataset.tool]==='e'&&ed.tool===b.dataset.tool&&!meas.on){const h=$('#clearbar').hidden;$('#clearbar').hidden=!h;if(narrow()){fly();if(h)fly('e')}return}setTool(b.dataset.tool);fly(narrow()?b.dataset.g:null)});
 $('#side').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const [t,v]=b.dataset.pick.split(':');
  if(t==='paint')ed.terrain=v;else if(t==='doors')ed.doorType=v;else if(t==='props')ed.propT=v;else if(t==='tokens'&&ed.tokKind!==v){ed.tokKind=v;ed.tokName=KDEF[v];ed.tokDv=v==='enemy'?60:0}
  setTool(t==='paint'&&['rect','oval','fill'].includes(ed.tool)?ed.tool:t,true);if(narrow()&&!['tokens','lights','doors'].includes(t))$('#side').classList.remove('open')});
@@ -725,7 +730,7 @@ function copyArea(r){const w=r.x1-r.x0+1,h=r.y1-r.y0+1,J=o=>JSON.parse(JSON.stri
  c.lines=M.lines.filter(l=>inV(l[0],l[1])&&inV(l[2],l[3])).map(l=>[l[0]-r.x0,l[1]-r.y0,l[2]-r.x0,l[3]-r.y0]);
  c.props=M.props.filter(p=>{const f=foot(p);return f.x>=r.x0&&f.y>=r.y0&&f.x+f.w<=r.x1+1&&f.y+f.h<=r.y1+1}).map(mv);c.lights=M.lights.filter(l=>l.x>=r.x0&&l.x<=r.x1&&l.y>=r.y0&&l.y<=r.y1).map(mv);
  if(!(c.walls.length+c.doors.length+c.lines.length+c.props.length+c.lights.length)&&!c.rows.join('').trim()){toast('Nothing there to copy');return}ed.clip=c;startStamp()}
-function startStamp(){if(!ed.clip)return;setTool('copy',true);ed.stamp=true;setTab('build');drawOpts();if(narrow()){$('#side').classList.remove('open');toast('Copied. Tap where it goes.')}rehover()}
+function startStamp(){if(!ed.clip)return;setTool('copy',true);ed.stamp=true;growAndKeepView();setTab('build');drawOpts();if(narrow()){$('#side').classList.remove('open');toast('Copied. Tap where it goes.')}rehover()}
 function flipClip(d){const c=ed.clip,H=d==='h';if(!c)return;if(c.rows)c.rows=H?c.rows.map(r=>[...r].reverse().join('')):c.rows.slice().reverse();
  const e=o=>H?{s:o.s,x:c.w-o.x-(o.s==='h'?1:0),y:o.y}:{s:o.s,x:o.x,y:c.h-o.y-(o.s==='v'?1:0)};
  c.walls=c.walls.map(k=>{const q=e(parseK(k));return `${q.s}:${q.x},${q.y}`});c.doors.forEach(o=>Object.assign(o,e(o)));c.lines=c.lines.map(l=>H?[c.w-l[0],l[1],c.w-l[2],l[3]]:[l[0],c.h-l[1],l[2],c.h-l[3]]);
@@ -751,7 +756,7 @@ function clipGhost(p){const c=ed.clip,C=p.C,{x:X,y:Y}=clipAt(p);let h='',by={};i
 $('#selcopy').onclick=copySel;
 
 /* ---------- infinite canvas: keep a margin of empty grid around everything ---------- */
-const PADC=10,MINW=48,MINH=32,MAXS=400;
+const MINW=100,MINH=70,MAXS=400,room=n=>Math.max(30,ed.stamp&&ed.clip?n+6:0);
 function contentBox(){let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;const add=(x,y)=>{if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y};
  M.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!==' ')add(x,y)});
  const edgeAdd=k=>{const {s,x,y}=parseK(k);if(!Number.isFinite(x))return;add(x,y);if(s==='h')add(x,y-1);else add(x-1,y)};
@@ -767,8 +772,9 @@ function shiftFloor(m,dx,dy){const mv=k=>{const {s,x,y}=parseK(k);return `${s}:$
  for(const o of m.props.concat(m.tokens,m.lights)){o.x+=dx;o.y+=dy;if(Array.isArray(o.hist))for(const h_ of o.hist){h_.x+=dx;h_.y+=dy}}
  for(const id in m.fog)m.fog[id]=m.fog[id].map(k=>{const [x,y]=String(k).split(',').map(Number);return (x+dx)+','+(y+dy)})}
 function ensureRoom(){const b=contentBox();let dx=0,dy=0;
- if(b){dx=Math.max(0,PADC-b.x0);dy=Math.max(0,PADC-b.y0);if(M.w+dx>MAXS)dx=0;if(M.h+dy>MAXS)dy=0;shiftAll(dx,dy)}
- const O=otherFloors(),needW=Math.min(MAXS,Math.max(MINW,...O.map(f=>f.w),b?b.x1+dx+1+PADC:0)),needH=Math.min(MAXS,Math.max(MINH,...O.map(f=>f.h),b?b.y1+dy+1+PADC:0));
+ const PX=room(ed.clip?ed.clip.w:0),PY=room(ed.clip?ed.clip.h:0);
+ if(b){dx=Math.max(0,Math.min(PX-b.x0,MAXS-M.w));dy=Math.max(0,Math.min(PY-b.y0,MAXS-M.h));shiftAll(dx,dy)}
+ const O=otherFloors(),needW=Math.min(MAXS,Math.max(MINW,...O.map(f=>f.w),b?b.x1+dx+1+PX:0)),needH=Math.min(MAXS,Math.max(MINH,...O.map(f=>f.h),b?b.y1+dy+1+PY:0));
  if(needW>M.w){M.rows=M.rows.map(r=>r.padEnd(needW,' '));M.w=needW}
  if(needH>M.h){while(M.rows.length<needH)M.rows.push(' '.repeat(M.w));M.h=needH}
  for(const f of O){f.rows=f.rows.map(r=>r.padEnd(M.w,' '));while(f.rows.length<M.h)f.rows.push(' '.repeat(M.w));f.w=M.w;f.h=M.h}
@@ -785,7 +791,7 @@ function clearAll(){const c=ed.clr;if(!Object.values(c).some(Boolean)){toast('Ti
 document.addEventListener('click',e=>{const b=e.target.closest('[data-clear]');if(!b)return;
  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.classList.add('arm');b.textContent='Tap again to clear';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.classList.remove('arm');b.textContent='Clear all'}},2500);return}
  b.dataset.arm='';b.classList.remove('arm');b.textContent='Clear all';clearAll()});
-$('#opts').addEventListener('change',e=>{const k=e.target.dataset.clr;if(k){ed.clr[k]=e.target.checked;saveSoon()}});
+$('#opts').addEventListener('change',e=>{const k=e.target.dataset.clr,q=e.target.dataset.ebx;if(k){ed.clr[k]=e.target.checked;saveSoon()}if(q){ed.ebx[q]=e.target.checked;saveSoon()}});
 $('#clearx').onclick=()=>{$('#clearbar').hidden=true};
 
 /* ---------- editing ---------- */
@@ -798,7 +804,7 @@ const nearMap=p=>p.px>-p.C*.4&&p.py>-p.C*.4&&p.px<(M.w+.4)*p.C&&p.py<(M.h+.4)*p.
 function setSel(kind,ref){ed.sel=kind?{kind,ref}:null;drawProps()}
 function rectOf(a,b){return{x0:Math.max(0,Math.min(a.x,b.x)),y0:Math.max(0,Math.min(a.y,b.y)),x1:Math.min(M.w-1,Math.max(a.x,b.x)),y1:Math.min(M.h-1,Math.max(a.y,b.y))}}
 function showRect(a,b){const r=rectOf(a,b),C=CS(),el=$('#rprev'),lb=$('#rlab');if(!el)return;el.setAttribute('x',r.x0*C);el.setAttribute('y',r.y0*C);el.setAttribute('width',Math.max(0,(r.x1-r.x0+1)*C));el.setAttribute('height',Math.max(0,(r.y1-r.y0+1)*C));
- const ov=ed.tool==='oval';el.setAttribute('rx',ov?(r.x1-r.x0+1)*C/2:0);el.setAttribute('ry',ov?(r.y1-r.y0+1)*C/2:0);
+ const ov=ed.tool==='oval';el.classList.toggle('er',ed.tool==='erasebox');el.setAttribute('rx',ov?(r.x1-r.x0+1)*C/2:0);el.setAttribute('ry',ov?(r.y1-r.y0+1)*C/2:0);
  if(lb){lb.textContent=`${r.x1-r.x0+1} × ${r.y1-r.y0+1}`;lb.setAttribute('x',r.x0*C+4);lb.setAttribute('y',Math.max(14,r.y0*C-6))}}
 function sqEnd(a,b,e){if(!(e&&e.shiftKey)&&!(ed.sq&&['rect','oval'].includes(ed.tool)))return b;const dx=b.x-a.x,dy=b.y-a.y,n=Math.max(Math.abs(dx),Math.abs(dy));return{x:a.x+(dx<0?-n:n),y:a.y+(dy<0?-n:n)}}
 function fillRegion(sx,sy){const c=cellAt(sx,sy),seen=new Set([sx+','+sy]),q=[[sx,sy]];
@@ -807,7 +813,13 @@ function fillRegion(sx,sy){const c=cellAt(sx,sy),seen=new Set([sx+','+sy]),q=[[s
  return seen}
 function fillAt(sx,sy){if(cellAt(sx,sy)===ed.terrain)return;const r=fillRegion(sx,sy);if(!r){toast('That area is open. Close it off first.');return}
  for(const k of r){const [x,y]=k.split(',').map(Number);setCell(x,y,ed.terrain)}}
-function applyRect(tool,a,b){const r=rectOf(a,b);if(r.x1<r.x0||r.y1<r.y0)return;
+function eraseBox(r){const c=ed.ebx,X1=r.x1+1,Y1=r.y1+1,inC=(x,y)=>x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1,inE=(s,x,y)=>s==='h'?x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=Y1:y>=r.y0&&y<=r.y1&&x>=r.x0&&x<=X1;
+ if(c.tiles)for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++)setCell(x,y,' ');
+ if(c.walls){M.walls=M.walls.filter(k=>{const q=parseK(k);return !inE(q.s,q.x,q.y)});M.doors=M.doors.filter(d=>!inE(d.s,d.x,d.y));
+  M.lines=M.lines.filter(l=>{for(let i=0;i<=24;i++){const x=l[0]+(l[2]-l[0])*i/24,y=l[1]+(l[3]-l[1])*i/24;if(x>r.x0+.01&&x<X1-.01&&y>r.y0+.01&&y<Y1-.01)return false}return true})}
+ if(c.props)M.props=M.props.filter(p=>{const f=foot(p);return !(f.x<X1&&f.x+f.w>r.x0&&f.y<Y1&&f.y+f.h>r.y0)});
+ if(c.lights)M.lights=M.lights.filter(l=>!inC(l.x,l.y));if(c.tokens)M.tokens=M.tokens.filter(t=>!inC(t.x,t.y))}
+function applyRect(tool,a,b){const r=rectOf(a,b);if(r.x1<r.x0||r.y1<r.y0)return;if(tool==='erasebox'){eraseBox(r);return}
  if(tool==='oval'){const w=r.x1-r.x0+1,h=r.y1-r.y0+1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(((x+.5-w/2)/(w/2))**2+((y+.5-h/2)/(h/2))**2<=1)setCell(r.x0+x,r.y0+y,ed.terrain);return}
  if(tool==='paint'||tool==='rect'){for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++)setCell(x,y,ed.terrain);return}
  const fillC=['.','w','f','g'].includes(ed.terrain)?ed.terrain:'.';
@@ -862,7 +874,8 @@ function hover(p){const hv=$('#hov'),eh=$('#ehov'),vh=$('#vhov'),pg=$('#pghost')
  else if(T==='erase'){const m=eraseMark(p);if(m){g=m[0];tip='erase '+m[1]}}
  else if(T==='copy'&&ed.stamp&&ed.clip){if(into){g=clipGhost(p);tip='paste'}}
  else if(into){cell=true;
-  if(T==='paint'||T==='rect'||T==='oval')g=`<g class="gh">${tileGhost(ed.terrain,sq,C,x,y)}</g>`;
+  if(T==='erasebox')g=`<path class="ko" d="${sq}"/>`;
+  else if(T==='paint'||T==='rect'||T==='oval')g=`<g class="gh">${tileGhost(ed.terrain,sq,C,x,y)}</g>`;
   else if(T==='fill'){if(cellAt(x,y)!==ed.terrain){const k=x+','+y;if(hovFill.k!==k){const r=fillRegion(x,y);let d='';if(r&&r.size<6000)for(const q of r){const [a,b]=q.split(',').map(Number);d+=`M${a*C} ${b*C}h${C}v${C}h-${C}z`}hovFill={k,d,n:r?r.size:0}}
     if(hovFill.d){g=`<g class="gh">${tileGhost(ed.terrain,hovFill.d,C)}</g>`;tip='fill '+hovFill.n+' squares'}else if(!hovFill.n)tip='open area'}}
   else if(T==='props'&&placeOver(x,y)){const f0={t:ed.propT,r:PROPS[ed.propT].own?0:ed.propRot||0,x:0,y:0},f=foot(f0);f0.x=Math.max(0,Math.min(M.w-f.w,x));f0.y=Math.max(0,Math.min(M.h-f.h,y));g=propG(f0,C,'pr ghost');cell=false}
@@ -891,7 +904,7 @@ function editDown(e){const p=ptr(e);let T=ed.tool;if($('#pghost'))$('#pghost').i
  if(T==='paint'){if(inB(p.x,p.y))setCell(p.x,p.y,ed.terrain);drawMap();return}
  if(T==='fill'){if(inB(p.x,p.y))fillAt(p.x,p.y);drawMap();return}
  if(T==='copy'&&ed.stamp&&ed.clip){if(inB(p.x,p.y))pasteAt(p);drawMap();return}
- if(T==='rect'||T==='oval'||T==='room'||T==='copy'){d.rect=true;d.end=p;showRect(p,p);return}
+ if(T==='rect'||T==='oval'||T==='room'||T==='copy'||T==='erasebox'){d.rect=true;d.end=p;showRect(p,p);return}
  if(T==='walls'){d.A=d.B=vtx(p);wallPrev(d.A,d.B);return}
  if(T==='doors'){const eg=edgeAt(p);if(edgeOK(eg.k)){placeDoor(eg.k);drawMap()}return}
  if(T==='lights'){if(!inB(p.x,p.y))return;const li=lightAt(p.x,p.y);
@@ -978,7 +991,15 @@ let PT=null,lastTurn='';
 function cleanTurns(){const T=M.turns;if(!T)return null;if(!Array.isArray(T.l)){delete M.turns;return null}const at=T.l.findIndex(e=>e.id===T.i),L=T.l.filter(e=>findTok(e.id));if(L.length!==T.l.length){if(at>=0&&!L.some(e=>e.id===T.i)){const nx=T.l.slice(at).concat(T.l.slice(0,at)).find(e=>L.includes(e));T.i=nx?nx.id:null}T.l=L}return T}
 function turnsPub(){const T=cleanTurns();if(!T||!T.on)return null;const L=T.l.filter(e=>!e.hid);return JSON.stringify({r:T.r,c:L.some(e=>e.id===T.i)?T.i:'?',l:L.map(e=>{const t=findTok(e.id);return{i:e.id,n:String(t.name||'?').slice(0,60),k:kindOf(t.kind)}})})}
 const byInit=(L,e)=>{const v=e.init===''||e.init==null?-1e9:num(e.init),i=L.findIndex(q=>(q.init===''||q.init==null?-1e9:num(q.init))<v);i<0?L.push(e):L.splice(i,0,e)};
-function turnTo(step){const T=cleanTurns();if(!T||!T.l.length)return;let i=T.l.findIndex(e=>e.id===T.i)+step;if(i>=T.l.length){i=0;T.r++}if(i<0){if(T.r<=1)i=0;else{i=T.l.length-1;T.r--}}T.i=T.l[i].id;if(step>0)freshTurn();turnsChanged()}
+/* T.s = where everyone in the fight stood when this turn began; T.h = earlier turns, newest last */
+function turnSnap(){const o=org(),p={};for(const e of M.turns.l){const f=tokFloor(e.id),t=findTok(e.id);if(t)p[e.id]=[f.id,t.x-o.x,t.y-o.y,num(t.used),t.dash?1:0]}return p}
+function turnRestore(p){const o=org(),moved=[];for(const id in p||{}){const t=findTok(id),f=floorOf(p[id][0]);if(!t||!f)continue;const [,x,y,u,d]=p[id],home=tokFloor(id);
+ if(home!==f||t.x!==x+o.x||t.y!==y+o.y)moved.push(t.name);if(home!==f){const A=floorData(home).tokens;A.splice(A.indexOf(t),1);floorData(f).tokens.push(t)}Object.assign(t,{x:x+o.x,y:y+o.y,used:u,dash:!!d,hist:[]})}return moved}
+function turnTo(step){const T=cleanTurns();if(!T||!T.l.length||walking)return;T.h=Array.isArray(T.h)?T.h:[];
+ if(step>0){T.h.push({i:T.i,r:T.r,s:T.s});if(T.h.length>40)T.h.shift();let i=T.l.findIndex(e=>e.id===T.i)+1;if(i>=T.l.length){i=0;T.r++}T.i=T.l[i].id;T.s=turnSnap();freshTurn();turnsChanged();return}
+ const moved=turnRestore(T.s);let q=null;while(T.h.length&&!q){const c=T.h.pop();if(T.l.some(e=>e.id===c.i))q=c}
+ if(q){T.i=q.i;T.r=q.r;T.s=q.s}else{T.s=turnSnap();freshTurn()}
+ turnsChanged();drawViewer();toast((q?'Back to '+(findTok(T.i)||{}).name+'\'s turn.':'Start of the fight.')+(moved.length?' '+moved.slice(0,3).join(', ')+' moved back.':''))}
 function freshTurn(){const t=findTok(M.turns.i);if(t){t.used=0;t.dash=false;t.hist=[]}}
 function turnsChanged(){drawTurnBox();drawMap();saveSoon()}
 const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>',EYEX=EYE.replace('</svg>','<path d="M4 20L20 4"/></svg>');
@@ -991,7 +1012,7 @@ function drawTurnBox(){const b=$('#turnbox'),T=cleanTurns();if(b.contains(docume
   `<div class="row">${T.on?'<button class="btn" data-tn="prev">Back a turn</button>':`<button class="btn pri" data-tn="begin" ${T.l.length?'':'disabled'}>Begin round 1</button>`}<button class="btn del" data-tn="end">${T.on?'End fight':'Cancel'}</button></div>`}
 $('#turnbox').addEventListener('click',e=>{const q=e.target.closest('button');if(!q)return;const d=q.dataset,T=M.turns;
  if(d.tn==='new'){M.turns={on:false,r:1,i:null,l:M.tokens.filter(t=>t.kind!=='npc').map(t=>({id:t.id,init:'',hid:false}))}}
- else if(!T)return;else if(d.tn==='begin'){for(const e of T.l){const t=findTok(e.id);if(t){t.used=0;t.dash=false;t.hist=[]}}T.on=true;T.r=1;T.i=T.l[0].id;freshTurn()}else if(d.tn==='next'){turnTo(1);return}else if(d.tn==='prev'){turnTo(-1);return}
+ else if(!T)return;else if(d.tn==='begin'){for(const e of T.l){const t=findTok(e.id);if(t){t.used=0;t.dash=false;t.hist=[]}}T.on=true;T.r=1;T.h=[];T.i=T.l[0].id;T.s=turnSnap();freshTurn()}else if(d.tn==='next'){turnTo(1);return}else if(d.tn==='prev'){turnTo(-1);return}
  else if(d.tn==='end'){if(T.on&&q.dataset.arm!=='1'){q.dataset.arm='1';q.textContent='Sure?';setTimeout(()=>{if(q.isConnected){q.dataset.arm='';q.textContent='End fight'}},2500);return}delete M.turns}
  else if(d.tup){const i=T.l.findIndex(x=>x.id===d.tup);if(i>0)T.l.splice(i-1,0,T.l.splice(i,1)[0])}else if(d.thid){const x=T.l.find(x=>x.id===d.thid);x.hid=!x.hid}
  else if(d.tdel){const i=T.l.findIndex(x=>x.id===d.tdel);if(T.i===d.tdel&&T.l.length>1)T.i=(T.l[i+1]||T.l[0]).id;T.l.splice(i,1)}else return;turnsChanged()});
@@ -1093,7 +1114,7 @@ function setMode(m){ed.mode=m;for(const b of $$('[data-emode]'))b.setAttribute('
 document.addEventListener('click',e=>{const b=e.target.closest('[data-emode]');if(b)setMode(b.dataset.emode)});
 $('#sheet').onclick=()=>$('#side').classList.toggle('open');
 $('#undoE').onclick=doUndo;$('#redoE').onclick=doRedo;
-addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||!$('#lobby').hidden;
+addEventListener('keydown',e=>{const ae=document.activeElement,tick=ae.tagName==='INPUT'&&/checkbox|radio|file/.test(ae.type),typing=(/INPUT|SELECT|TEXTAREA/.test(ae.tagName)&&!(tick&&e.key!==' '))||!$('#lobby').hidden;
  if(e.key===' '&&!typing){spaceDown=true;e.preventDefault();return}
  if(typing)return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
  if(mod&&k==='z'){e.preventDefault();if(ed.mode==='edit')e.shiftKey?doRedo():doUndo();return}
@@ -1208,7 +1229,7 @@ async function openMap(mid){await need();await cloudSave();const q=await F.D.get
  setMap(v.s);CL.mid=mid;CL.owner=NET.user.uid;CL.rev=num(v.t);CL.touched=true;CL.last=packMap();watchMap();mapSwitched();afterAll();fit();cloudState('Saved');return true}
 /* a different map takes over the editor; the old one is already saved to the account */
 async function freshMap(put){if(signedIn()&&CL.mid){await cloudSave().catch(oops);CL.mid=null;put();undoS=[];redoS=[];touch()}else{const snap=JSON.stringify(M);put();commitSnap(snap)}mapSwitched();ed.sel=null;afterAll();fit()}
-const BLANK=()=>({name:'New map',note:'',ambient:'dark',w:48,h:32,rows:Array.from({length:32},()=>' '.repeat(48)),walls:[],lines:[],doors:[],lights:[],props:[],tokens:[],fog:{}});
+const BLANK=()=>({name:'New map',note:'',ambient:'dark',w:100,h:70,rows:Array.from({length:70},()=>' '.repeat(100)),walls:[],lines:[],doors:[],lights:[],props:[],tokens:[],fog:{}});
 let idxOff=null,ptyOff=null;
 function onUser(){if(idxOff){idxOff();ptyOff();idxOff=ptyOff=null}NET.index={};NET.myParty=null;
  if(signedIn())fbP.then(f=>{F=f;if(!signedIn())return;const me_=NET.user.uid;
@@ -1226,7 +1247,7 @@ function pubFloor(f){const D=floorData(f),o=org(),walls=D.walls.slice(),doors=[]
  for(const d of D.doors){if(d.t==='secret'&&!d.found)walls.push(`${d.s}:${d.x},${d.y}`);else doors.push(d.t==='secret'?{s:d.s,x:d.x,y:d.y,t:'secret',found:true}:{s:d.s,x:d.x,y:d.y,t:d.t})}
  const props=D.props.filter(p=>!(p.t==='note'&&p.dm)).map(p=>{const q=Object.assign({},p);if(p.t==='custom'&&p.hid)q.n='';
   if(p.to){const T=floorOf(p.to);if(T){const L=floorData(T).props.filter(m=>m.t==='stairs'&&m.to===f.id).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]||p;q.toName=T.name;q.lx=L.x-o.x;q.ly=L.y-o.y}else delete q.to}return q});
- return JSON.stringify({name:f.name,nf:M.floors.length,org:o,w:D.w,h:D.h,rows:D.rows,walls,lines:D.lines,doors,lights:D.lights,props,ambient:D.ambient,note:String(M.note||''),map:String(M.name||'')})}
+ return JSON.stringify({name:f.name,nf:M.floors.length,org:o,w:D.w,h:D.h,rows:D.rows.map(r=>r.trimEnd()),walls,lines:D.lines,doors,lights:D.lights,props,ambient:D.ambient,note:String(M.note||''),map:String(M.name||'')})}
 function doorState(f){const o=org(),r={};for(const d of floorData(f).doors)if(d.t==='door'||(d.t==='secret'&&d.found))r[dKey(d,o)]=!!d.open;return r}
 
 /* ---- sending: only what differs from the server's copy ---- */
