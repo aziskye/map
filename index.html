@@ -541,7 +541,7 @@ function computeVis(w,h){V=new Map();VP=null;LP=[];VIEWS=[];const vs=viewers();i
  if(VIEWS.length===1){VP=VIEWS[0].VP;VIS=VIEWS[0].VIS}}
 /* movement is only counted for tokens in the turn order of a running fight; otherwise you can walk anywhere you've explored */
 function inFight(t){if(!t)return false;const T=isPlayer()?PT&&{on:true,l:PT.l.map(e=>({id:e.i}))}:M.turns;return !!(T&&T.on&&T.l.some(e=>String(e.id)===String(t.id)))}
-function reach(t){const out=new Map(),free=!inFight(t),bud=free?Math.max(1,speedSq(t)):Math.floor(speedSq(t)*(t.dash?2:1))-num(t.used);if(bud<=0)return out;
+function reach(t,all){const out=new Map(),free=all||!inFight(t),bud=free?Math.max(1,speedSq(t)):Math.floor(speedSq(t)*(t.dash?2:1))-num(t.used);if(bud<=0)return out;
  /* plain number arrays instead of text keys, so even a fully explored giant map answers at once */
  const W=M.w,H=M.h,N=W*H,BL=new Uint8Array(N),HB=new Uint8Array(N),VB=new Uint8Array(N),SL=new Uint8Array(N),LN=new Uint8Array(N),OC=new Uint8Array(N),XM=new Uint8Array(N),D=new Int32Array(N).fill(1e9),PV=new Int32Array(N).fill(-1),inn=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
  if(!inn(t.x,t.y))return out;
@@ -549,8 +549,8 @@ function reach(t){const out=new Map(),free=!inFight(t),bud=free?Math.max(1,speed
  const mark=(k,A)=>{const [x,y]=k.split(',').map(Number);if(inn(x,y))A[y*W+x]=1};for(const k of LB)mark(k,BL);for(const k of PB)mark(k,BL);
  for(const [k,e] of E)if(mbE(e)){const q=parseK(k);if(inn(q.x,q.y))(q.s==='h'?HB:VB)[q.y*W+q.x]=1}
  for(const l of M.lines)for(let y=Math.max(0,Math.floor(Math.min(l[1],l[3]))-2);y<=Math.min(H-1,Math.ceil(Math.max(l[1],l[3]))+1);y++)for(let x=Math.max(0,Math.floor(Math.min(l[0],l[2]))-2);x<=Math.min(W-1,Math.ceil(Math.max(l[0],l[2]))+1);x++)LN[y*W+x]=1;
- for(const o of M.tokens)if(o!==t&&inn(o.x,o.y))OC[o.y*W+o.x]=o.kind==='enemy'&&V.get(o.x+','+o.y)>0?2:1;
- const mv=(ax,ay,bx,by)=>ay===by?VB[ay*W+Math.max(ax,bx)]:HB[Math.max(ay,by)*W+ax],seenSq=q=>(XM[q]||(XM[q]=EX.has(q%W+','+Math.floor(q/W))?1:2))===1;
+ for(const o of M.tokens)if(o!==t&&inn(o.x,o.y))OC[o.y*W+o.x]=!all&&o.kind==='enemy'&&V.get(o.x+','+o.y)>0?2:1;
+ const mv=(ax,ay,bx,by)=>ay===by?VB[ay*W+Math.max(ax,bx)]:HB[Math.max(ay,by)*W+ax],seenSq=q=>all||(XM[q]||(XM[q]=EX.has(q%W+','+Math.floor(q/W))?1:2))===1;
  const s0=t.y*W+t.x,open=[[s0]];D[s0]=0;
  for(let d=0;d<open.length;d++)for(const q of open[d]||[]){if(d>D[q])continue;const x=q%W,y=(q-x)/W;
   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(!inn(nx,ny))continue;const n=ny*W+nx;if(BL[n]||OC[n]===2)continue;const nd=d+(SL[n]?2:1);if(nd>=D[n])continue;
@@ -637,7 +637,7 @@ function drawMap(){const box=mbx,m=M;
  const {pl,ph,nt}=propTiles(TW,C);
  for(const l of m.lights){if(play&&!EX.has(l.x+','+l.y))continue;const cx=(num(l.x)+.5)*C,cy=(num(l.y)+.5)*C,r=C*.12;let rays='';for(let a=0;a<8;a++){const q=a*Math.PI/4;rays+=`M${cx+Math.cos(q)*r*1.6} ${cy+Math.sin(q)*r*1.6}L${cx+Math.cos(q)*r*2.6} ${cy+Math.sin(q)*r*2.6}`}lt+=`<path class="lt" d="${rays}"/><circle class="lt" cx="${cx}" cy="${cy}" r="${r}"/>`;
   if(!play&&(selRef===l||ed.tool==='lights'))lr+=radius(num(l.x),num(l.y),num(l.b,4),num(l.d,num(l.b,4)))}
- for(const o of m.tokens){const k=o.x+','+o.y;if(play&&o!==t&&!(V.get(k)>0))continue;const cx=(num(o.x)+.5)*C,cy=(num(o.y)+.5)*C,r=C*.36;
+ for(const o of m.tokens){const k=o.x+','+o.y;if(play&&o!==t&&!(V.get(k)>0)&&!SLD.has(String(o.id)))continue;const cx=(num(o.x)+.5)*C,cy=(num(o.y)+.5)*C,r=C*.36;
   if(!play&&o.light&&selRef===o)lr+=radius(num(o.x),num(o.y),num(o.light.b,4),num(o.light.d,num(o.light.b,4)));
   const ini=String(o.name||'?').split(/\s+/).map(s=>s[0]||'').join('').slice(0,2).toUpperCase();
   tk+=`<g class="tk" data-tok="${esc(o.id)}"><title>${esc(o.name)}</title>${o===t&&(play?sel:prev)?`<circle class="ring" cx="${cx}" cy="${cy}" r="${r+4}"/>`:''}<circle class="k-${kindOf(o.kind)}" cx="${cx}" cy="${cy}" r="${r}"/><text x="${cx}" y="${cy+C*.11}" text-anchor="middle" font-size="${Math.round(C*.3)}">${esc(ini)}</text></g>`}
@@ -663,7 +663,7 @@ function drawMap(){const box=mbx,m=M;
  if(play){if(t){const tot=Math.floor(speedSq(t)*(t.dash?2:1)),left=Math.max(0,tot-num(t.used)),lv=V.get(t.x+','+t.y);
   const ft=inFight(t);$('#mstat').textContent=ft?`${left*5} / ${tot*5} ft`:'Free, no limit outside a fight';$('#dashw').hidden=!ft;$('#mlight').textContent=lv===2?'Bright light':lv===1?'Dim light':dvSq(t)?'Darkness · darkvision':'Darkness';$('#dash').checked=!!t.dash;$('#undo').disabled=!(Array.isArray(t.hist)&&t.hist.length)}
   else{$('#mstat').textContent=allMode()?'Everyone on this floor':'No token';$('#mlight').textContent=allMode()?'Pick one token under Viewing as to move it.':''}}
- $('#zl').textContent=Math.round(zoom*100)+'%';gridBg();drawFloors();drawClimb();rehover();drawTurns();drawRotBtn()}
+ $('#zl').textContent=Math.round(zoom*100)+'%';gridBg();drawFloors();drawClimb();rehover();drawTurns();drawRotBtn();if(SLD.size)slideDraw()}
 function gridBg(){const svg=mbx.querySelector('svg');if(!svg||ed.mode==='play'){mbx.style.backgroundSize='';mbx.style.backgroundPosition='';return}const C=CS(),s=svg.getBoundingClientRect(),b=mbx.getBoundingClientRect();
  const ox=((s.left-b.left+mbx.scrollLeft)%C+C)%C,oy=((s.top-b.top+mbx.scrollTop)%C+C)%C;mbx.style.backgroundSize=`${C}px ${C}px`;mbx.style.backgroundPosition=`${ox}px ${oy}px`}
 addEventListener('resize',()=>gridBg());
@@ -1068,7 +1068,7 @@ $('#turnbox').addEventListener('click',e=>{const q=e.target.closest('button');if
  else if(d.tn==='end'){if(T.on&&q.dataset.arm!=='1'){q.dataset.arm='1';q.textContent='Sure?';setTimeout(()=>{if(q.isConnected){q.dataset.arm='';q.textContent='End fight'}},2500);return}delete M.turns}
  else if(d.tup){const i=T.l.findIndex(x=>x.id===d.tup);if(i>0)T.l.splice(i-1,0,T.l.splice(i,1)[0])}else if(d.thid){const x=T.l.find(x=>x.id===d.thid);x.hid=!x.hid}
  else if(d.tdel){const i=T.l.findIndex(x=>x.id===d.tdel);if(T.i===d.tdel&&T.l.length>1)T.i=(T.l[i+1]||T.l[0]).id;T.l.splice(i,1)}else return;turnsChanged()});
-$('#turnbox').addEventListener('change',e=>{const T=M.turns,d=e.target.dataset;if(!T)return;if(d.ti){const i=T.l.findIndex(x=>x.id===d.ti),x=T.l.splice(i,1)[0];x.init=e.target.value;byInit(T.l,x);
+$('#turnbox').addEventListener('change',e=>{const T=M.turns,d=e.target.dataset;if(!T)return;if(d.ti){const i=T.l.findIndex(x=>x.id===d.ti);if(i<0)return;const x=T.l.splice(i,1)[0];x.init=e.target.value;byInit(T.l,x);
   /* carry on to the next empty box once the list has re-sorted */ setTimeout(()=>{const a=document.activeElement,id=a&&a.dataset?a.dataset.ti:null;if(a&&a.blur)a.blur();turnsChanged();const n=id&&$(`[data-ti="${CSS.escape(id)}"]`);if(n){n.focus();n.select()}},0)}
  else if('tadd' in d&&e.target.value){byInit(T.l,{id:e.target.value,init:'',hid:false});e.target.blur();turnsChanged()}});
 function drawTurns(){const el=$('#tstrip'),pl=isPlayer();let D=null;if(pl)D=PT;else{const T=cleanTurns();if(T&&T.on)D={r:T.r,c:T.i,l:T.l.map(e=>{const t=findTok(e.id);return{i:e.id,n:t.name,k:kindOf(t.kind),h:e.hid}})}}
@@ -1185,8 +1185,23 @@ addEventListener('keyup',e=>{if(e.key===' ')spaceDown=false});
 
 /* ---------- play test ---------- */
 function persistMap(){saveSoon()}
-function pathTo(k){const P=R&&R.prev;if(!P)return[];const out=[];let c=k;while(c&&P.has(c)){out.unshift(c.split(',').map(Number));c=P.get(c)}return out}
-function glide(el,dx,dy,ms){return new Promise(res=>{if(!el){res();return}const t0=performance.now();const f=now=>{const q=Math.min(1,(now-t0)/ms),e=q<.5?2*q*q:1-((-2*q+2)**2)/2;el.setAttribute('transform',`translate(${dx*e} ${dy*e})`);if(q<1)requestAnimationFrame(f);else res()};requestAnimationFrame(f)})}
+/* someone else moved a token: walk it along the way instead of jumping. Positions are kept as offsets from M.org so a growing canvas doesn't matter */
+const SLD=new Map();let sldOn=false;
+function slideAt(s,now){let left=Math.max(0,now-s.t0);for(let i=1;i<s.p.length;i++){const [ax,ay]=s.p[i-1],[bx,by]=s.p[i],d=(ax!==bx&&ay!==by?150:120)*s.k;if(left<d){const q=left/d;return[ax+(bx-ax)*q,ay+(by-ay)*q]}left-=d}return null}
+function slideTok(id,from,to){const t=M.tokens.find(t=>String(t.id)===id);if(!t||document.hidden||RM.matches||(walking&&t===me()))return;const o=M.org||{x:0,y:0},was=SLD.get(id),at=was&&slideAt(was,performance.now());SLD.delete(id);
+ const a=at?[Math.round(at[0]),Math.round(at[1])]:[from.x,from.y];if(a[0]===to.x&&a[1]===to.y)return;
+ const path=pathTo((to.x+o.x)+','+(to.y+o.y),reach({x:a[0]+o.x,y:a[1]+o.y,id:'',speed:30},true));if(!path.length)return;
+ const p=path.map(([x,y])=>[x-o.x,y-o.y]);p.unshift(at||a);SLD.set(id,{p,to,t0:performance.now(),k:Math.min(1,1700/(path.length*125))});if(!sldOn){sldOn=true;requestAnimationFrame(slideTick)}}
+function slideTick(){slideDraw();if(SLD.size)requestAnimationFrame(slideTick);else sldOn=false}
+function slideDraw(){const C=CS(),o=M.org||{x:0,y:0},now=performance.now();for(const [id,s] of SLD){const t=M.tokens.find(t=>String(t.id)===id),el=mbx.querySelector(`[data-tok="${CSS.escape(id)}"]`),mine=t&&t===me()&&(pdrag||walking),own=t&&VIEWS.some(v=>v.t===t);
+  const at=t&&!mine&&t.x-o.x===s.to.x&&t.y-o.y===s.to.y?slideAt(s,now):null;
+  if(!at){SLD.delete(id);if(el&&!mine){el.removeAttribute('transform');el.style.display=!t||ed.mode!=='play'||own||V.get(t.x+','+t.y)>0?'':'none'}continue}
+  if(!el)continue;const x=at[0]+o.x,y=at[1]+o.y;el.setAttribute('transform',`translate(${(x-t.x)*C} ${(y-t.y)*C})`);el.style.display=ed.mode!=='play'||own||V.get(Math.round(x)+','+Math.round(y))>0?'':'none'}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SLD.size){SLD.clear();drawMap()}});
+function pathTo(k,Q=R){const P=Q&&Q.prev;if(!P)return[];const out=[];let c=k;while(c&&P.has(c)){out.unshift(c.split(',').map(Number));c=P.get(c)}return out}
+/* browsers freeze animations in a tab you can't see, so leaving the tab ends the slide and the walk finishes at once */
+function glide(el,dx,dy,ms){return new Promise(res=>{if(!el||document.hidden){res();return}const t0=performance.now();let over=false;const end=()=>{if(over)return;over=true;document.removeEventListener('visibilitychange',hid);res()},hid=()=>{if(document.hidden)end()};document.addEventListener('visibilitychange',hid);
+ const f=now=>{if(over)return;const q=Math.max(0,Math.min(1,(now-t0)/ms)),e=q<.5?2*q*q:1-((-2*q+2)**2)/2;el.setAttribute('transform',`translate(${dx*e} ${dy*e})`);if(q<1)requestAnimationFrame(f);else end()};requestAnimationFrame(f)})}
 async function doMove(x,y,cost){const t=me();if(!t||cost==null||walking)return;const path=pathTo(x+','+y);
  t.hist=(Array.isArray(t.hist)?t.hist:[]).concat([{x:t.x,y:t.y,used:num(t.used)}]).slice(-20);sel=false;
  if(!RM.matches&&path.length>1){walking=true;drawMap();
@@ -1342,7 +1357,7 @@ function placeTok(id){const r=RT.tok[id];if(!r||!r.pos||!r.info)return;const o=o
  Object.assign(t,{name:r.info.name,kind:r.info.kind,speed:r.info.speed,dv:r.info.dv});if(r.info.light)t.light=Object.assign({},r.info.light);else delete t.light;
  const x=num(r.pos.x)+o.x,y=num(r.pos.y)+o.y;if(t.x!==x||t.y!==y||home!==f||num(r.pos.used)!==num(t.used))t.hist=[];Object.assign(t,{x,y,used:num(r.pos.used),dash:!!r.pos.dash})}
 function dropTok(id){for(const f of M.floors){const A=floorData(f).tokens,i=A.findIndex(t=>String(t.id)===id);if(i>=0)A.splice(i,1)}}
-function gotTok(v){v=v||{};const old=RT.tok;RT.tok=v;for(const id in v)if(!old[id]||canon(v[id])!==canon(old[id]))placeTok(id);for(const id in old)if(!v[id])dropTok(id);if(isPlayer())followOwn()}
+function gotTok(v){v=v||{};const old=RT.tok;RT.tok=v;for(const id in v)if(!old[id]||canon(v[id])!==canon(old[id])){placeTok(id);const a=old[id]&&old[id].pos,b=v[id].pos;if(a&&b&&a.f===b.f&&b.f===M.cur&&(a.x!==b.x||a.y!==b.y))slideTok(id,{x:num(a.x),y:num(a.y)},{x:num(b.x),y:num(b.y)})}for(const id in old)if(!v[id])dropTok(id);if(isPlayer())followOwn()}
 function putDoors(f){const D=floorData(f),r=RT.doors[f.id];if(!r)return;const o=org();for(const d of D.doors){const k=dKey(d,o);if(k in r)d.open=r[k]}}
 function gotDoors(v){RT.doors=v||{};for(const f of M.floors)putDoors(f)}
 function putFog(id){const o=org();for(const f of M.floors){const s=(RT.fog[id]||{})[f.id];if(s)floorData(f).fog[id]=decFog(s,o);else delete floorData(f).fog[id]}}
