@@ -44,6 +44,7 @@ select.in{appearance:auto}
 #mapbox{position:absolute;inset:0;overflow:auto;background:#0b0c11;touch-action:none;overscroll-behavior:contain}
 .cv{display:grid;place-items:center;min-width:100%;min-height:100%;width:max-content;padding:48px}
 .fbar{position:absolute;top:10px;left:10px;z-index:4;display:flex;gap:2px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(21,22,29,.94)}
+.rotf{position:absolute;top:66px;right:10px;z-index:4;display:flex;gap:7px;align-items:center;min-height:42px;touch-action:manipulation}.rotf[hidden]{display:none}.rotf svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fbar .ib{height:38px;min-width:38px}.fbar select{height:38px;max-width:150px;border:0;background:none;font-weight:700;padding:0 4px}.fbar select option{background:#20222c}
 .fbar .flab{padding:0 12px;line-height:38px;font-weight:700}
 .climb{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:5;height:46px;padding:0 20px;font-size:16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -90,6 +91,9 @@ label.f{display:grid;gap:3px;font-size:12px;color:var(--mute)}
 .selbox{margin:12px 0 0;padding:4px 12px 12px;border:1px solid var(--lav);border-radius:10px;background:#1e1d33}
 .selbox .sh{margin-top:10px}
 details.key summary{cursor:pointer}
+.tool{position:relative}.tool kbd{position:absolute;right:3px;bottom:2px;font:700 10px/1 "Alegreya Sans",sans-serif;opacity:.6;pointer-events:none}.tool[aria-pressed=true] kbd{opacity:.85}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:13px;color:var(--mute)}.keys span{display:flex;align-items:center;gap:8px;white-space:nowrap}.keys kbd{font:700 12px/1 "Alegreya Sans",sans-serif;color:var(--txt,#eee);min-width:22px;padding:4px 5px;text-align:center;border:1px solid var(--line);border-radius:6px;box-sizing:border-box}
+@media (max-width:760px),(hover:none) and (pointer:coarse){.keysbox,.tool kbd{display:none}}
 .sheetbtn{display:none}
 
 .paper{--ink:#1b1b19;--paper:#fdfdfb;--grid:#e2e1da;--fog:#161830;--wash:rgba(22,24,48,.56);--mute:#66655e;color:#1b1b19}
@@ -98,7 +102,7 @@ svg.map{display:block;user-select:none;-webkit-user-select:none;box-shadow:0 0 0
 #mapbox.edit svg.map{box-shadow:none;background:transparent}
 .rlab{font:700 13px "Alegreya Sans",sans-serif;fill:#fff;paint-order:stroke;stroke:var(--acc);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
 #mapbox.edit svg.map{cursor:crosshair}#mapbox.edit.t-pan svg.map,#mapbox.panning svg.map{cursor:grab}#mapbox.edit.t-select svg.map{cursor:default}
-.fl{fill:var(--paper);stroke:var(--grid);stroke-width:1}
+.fl{fill:var(--paper);stroke:var(--grid);stroke-width:1}.fl.nos{stroke:none}.flg{fill:none;stroke:var(--grid);stroke-width:1}
 .gr{fill:none;stroke:rgba(27,27,25,.16);stroke-width:1}.pbg{fill:var(--paper)}.pt{stroke:var(--ink);fill:none;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}.pt.l{opacity:.45}.pd{fill:var(--ink)}.pd.l{opacity:.3}.pd.h{opacity:.5}
 .rk{fill:url(#rock)}.rkl{opacity:.6}.ro{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;fill:none}
 .wl{stroke:var(--ink);stroke-linecap:square;fill:none}.wd{stroke:var(--ink);stroke-linecap:round;fill:none}
@@ -217,7 +221,7 @@ body.player .dmonly{display:none!important}body:not(.player) .playeronly{display
 
 <div class="app" id="app">
  <nav class="rail" id="tools" aria-label="Tools"></nav>
- <div class="stage"><div id="mapbox" class="paper"></div><span class="coord" id="coord" hidden></span><div class="fbar" id="fbar"><button class="ib dmonly" id="fdown" title="Floor below (Page Down)" aria-label="Floor below"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><select class="dmonly" id="fsel" aria-label="Floor"></select><button class="ib dmonly" id="fup" title="Floor above (Page Up)" aria-label="Floor above"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span class="flab playeronly" id="flab"></span></div><div class="waitbig" id="waitbig" hidden>You're in! Waiting for the DM to give you a token.</div><button class="btn pri climb" id="climb" hidden></button><div class="tstrip" id="tstrip" hidden></div><div class="gfly" id="gfly"></div><div class="mbar" id="mbar" role="group" aria-label="Measure"><span id="mshapes" style="display:flex;gap:4px" hidden><button class="ib" data-mshape="line" title="Line">Line</button><button class="ib" data-mshape="circle" title="Circle">Circle</button><button class="ib" data-mshape="cone" title="Cone">Cone</button></span><button class="ib" id="mtoggle" aria-pressed="false" aria-label="Measure" title="Measure (M)"><svg viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l3 3M13 6l2 2"/></svg></button></div><div class="clearbar" id="clearbar" hidden><button class="btn danger" data-clear>Clear all</button><button class="ib" id="clearx" aria-label="Close">✕</button></div></div>
+ <div class="stage"><div id="mapbox" class="paper"></div><span class="coord" id="coord" hidden></span><div class="fbar" id="fbar"><button class="ib dmonly" id="fdown" title="Floor below (Page Down)" aria-label="Floor below"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><select class="dmonly" id="fsel" aria-label="Floor"></select><button class="ib dmonly" id="fup" title="Floor above (Page Up)" aria-label="Floor above"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span class="flab playeronly" id="flab"></span></div><div class="waitbig" id="waitbig" hidden>You're in! Waiting for the DM to give you a token.</div><button class="btn pri climb" id="climb" hidden></button><div class="tstrip" id="tstrip" hidden></div><div class="gfly" id="gfly"></div><div class="mbar" id="mbar" role="group" aria-label="Measure"><span id="mshapes" style="display:flex;gap:4px" hidden><button class="ib" data-mshape="line" title="Line">Line</button><button class="ib" data-mshape="circle" title="Circle">Circle</button><button class="ib" data-mshape="cone" title="Cone">Cone</button></span><button class="ib" id="mtoggle" aria-pressed="false" aria-label="Measure" title="Measure (M)"><svg viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l3 3M13 6l2 2"/></svg></button></div><button class="btn rotf" id="rotf" title="Rotate (Q)" aria-label="Rotate prop" hidden><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg><span>Rotate</span></button><div class="clearbar" id="clearbar" hidden><button class="btn danger" data-clear>Clear all</button><button class="ib" id="clearx" aria-label="Close">✕</button></div></div>
  <aside class="side" id="side">
   <div id="editpanel">
    <div class="tabs" role="tablist"><button role="tab" data-tab="build">Tiles</button><button role="tab" data-tab="props">Props</button><button role="tab" data-tab="map">Map</button><button role="tab" data-tab="party">Party</button></div>
@@ -227,6 +231,7 @@ body.player .dmonly{display:none!important}body:not(.player) .playeronly{display
     <div class="sh">Walls &amp; doors</div><div class="pal" id="pal-walls"></div>
     <div class="sh">Light &amp; tokens</div><div class="pal" id="pal-misc"></div>
     <div class="opts" id="opts"></div>
+    <div class="keysbox"><div class="sh">Other keys</div><div class="keys" id="keys"></div></div>
    </section>
    <section id="tab-props" hidden>
     <div class="sh">Your own</div><div class="pal p3" id="pal-own"></div>
@@ -369,7 +374,7 @@ function load(){try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o&&
 let svT;function saveSoon(){clearTimeout(svT);svT=setTimeout(saveNow,400);netSoon();cloudSoon()}
 function saveNow(){if(isPlayer())return;try{const ui={};for(const k of UIK)ui[k]=ed[k];localStorage.setItem(LSK,JSON.stringify({map:M,ui,mid:CL.mid,owner:CL.owner,rev:CL.rev,touched:CL.touched}))}catch(e){}}
 function normFloor(m){m.rows=(Array.isArray(m.rows)?m.rows:[]).map(r=>String(r??''));if(!m.rows.length)m.rows=[' '];
- const w=Math.max(1,Math.min(400,num(m.w)||Math.max(...m.rows.map(r=>r.length)))),h=Math.max(1,Math.min(400,num(m.h)||m.rows.length));
+ const w=Math.max(1,Math.min(480,num(m.w)||Math.max(...m.rows.map(r=>r.length)))),h=Math.max(1,Math.min(480,num(m.h)||m.rows.length));
  m.w=w;m.h=h;while(m.rows.length<h)m.rows.push('');m.rows=m.rows.slice(0,h).map(r=>r.padEnd(w,' ').slice(0,w));
   for(const k of ['walls','doors','lights','tokens','lines','props'])if(!Array.isArray(m[k]))m[k]=[];
  if(!m.fog||typeof m.fog!=='object'||Array.isArray(m.fog))m.fog={};for(const k in m.fog)if(typeof m.fog[k]==='string')m.fog[k]=decFog(m.fog[k],{x:0,y:0});
@@ -468,24 +473,38 @@ function buildBlocks(){LB=new Set();PB=new Set();
  for(const p of M.props){if(!p.block)continue;const f=foot(p);for(let y=f.y;y<f.y+f.h;y++)for(let x=f.x;x<f.x+f.w;x++)PB.add(x+','+y)}}
 
 /* ---------- ray-cast sight ---------- */
-function buildSegs(w,h){const H=new Map(),Vt=new Map(),add=(Mp,k,v)=>{let a=Mp.get(k);if(!a)Mp.set(k,a=[]);a.push(v)};
+let SEGC=null;
+function buildSegs(w,h){let q=w+'|'+h+'|'+M.rows.join('')+'|'+JSON.stringify(M.lines)+'|';for(const [k,e] of E)if(sbE(e))q+=k+';';if(!SEGC||SEGC.q!==q)SEGC={q,s:segsNow(w,h)};return SEGC.s}
+function segsNow(w,h){const H=new Map(),Vt=new Map(),add=(Mp,k,v)=>{let a=Mp.get(k);if(!a)Mp.set(k,a=[]);a.push(v)};
  for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++){if(opq(cellAt(x,y)))continue;
   if(opq(cellAt(x,y-1)))add(H,y,x);if(opq(cellAt(x,y+1)))add(H,y+1,x);if(opq(cellAt(x-1,y)))add(Vt,x,y);if(opq(cellAt(x+1,y)))add(Vt,x+1,y)}
  for(const [k,e] of E){if(!sbE(e))continue;const {s,x,y}=parseK(k);if(!Number.isFinite(x)||!Number.isFinite(y))continue;if(s==='h')add(H,y,x);else add(Vt,x,y)}
  const out=[],merge=(Mp,hz)=>{for(const [k,arr] of Mp){const a=[...new Set(arr)].sort((p,q)=>p-q);let s0=a[0],p=a[0];
   for(let i=1;i<=a.length;i++){if(i<a.length&&a[i]===p+1){p=a[i];continue}out.push(hz?[s0,k,p+1,k]:[k,s0,k,p+1]);if(i<a.length){s0=p=a[i]}}}};
  merge(H,true);merge(Vt,false);for(const l of M.lines)out.push(l.slice());return out}
-function visPoly(ox,oy,segs,lim){const x0=ox-lim,x1=ox+lim,y0=oy-lim,y1=oy+lim;
+/* look a short way first, and only further if the view isn't closed in by walls: same answer, far less work on big maps */
+function visPoly(ox,oy,segs,lim){for(let r=14;r<lim;r*=2){const P=visNear(ox,oy,segs,r);if(P.every(([x,y])=>Math.abs(x-ox)<r-1e-3&&Math.abs(y-oy)<r-1e-3))return P}return visNear(ox,oy,segs,lim)}
+function visNear(ox,oy,segs,lim){const x0=ox-lim,x1=ox+lim,y0=oy-lim,y1=oy+lim;
  const sg=segs.filter(s=>Math.max(s[0],s[2])>=x0&&Math.min(s[0],s[2])<=x1&&Math.max(s[1],s[3])>=y0&&Math.min(s[1],s[3])<=y1);
  sg.push([x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]);
- const ang=[];for(const s of sg)for(const [px,py] of [[s[0],s[1]],[s[2],s[3]]]){const a=Math.atan2(py-oy,px-ox);ang.push(a-1e-4,a,a+1e-4)}
- ang.sort((p,q)=>p-q);const pts=[];let last=null;
- for(const a of ang){if(last!==null&&a-last<1e-7)continue;last=a;const dx=Math.cos(a),dy=Math.sin(a);let best=Infinity;
-  for(const s of sg){const sx=s[2]-s[0],sy=s[3]-s[1],den=dx*sy-dy*sx;if(Math.abs(den)<1e-12)continue;
-   const t=((s[0]-ox)*sy-(s[1]-oy)*sx)/den,u=((s[0]-ox)*dy-(s[1]-oy)*dx)/den;if(t>1e-9&&u>=-1e-9&&u<=1+1e-9&&t<best)best=t}
-  if(best<Infinity)pts.push([ox+dx*best,oy+dy*best])}
+ /* sort walls into slices of the circle, nearest first, so each ray only meets the few in its way */
+ const NB=720,TAU=Math.PI*2,BK=Array.from({length:NB},()=>[]),ang=[],bk=a=>Math.max(0,Math.min(NB-1,Math.floor((a+Math.PI)/TAU*NB)));
+ const near=s=>{const dx=s[2]-s[0],dy=s[3]-s[1],L=dx*dx+dy*dy,q=L?Math.max(0,Math.min(1,((ox-s[0])*dx+(oy-s[1])*dy)/L)):0;return Math.hypot(s[0]+dx*q-ox,s[1]+dy*q-oy)};
+ const S=sg.map(s=>({s,d:near(s)})).sort((p,q)=>p.d-q.d);
+ for(const o of S){const s=o.s,a=Math.atan2(s[1]-oy,s[0]-ox),b=Math.atan2(s[3]-oy,s[2]-ox);ang.push(a-1e-4,a,a+1e-4,b-1e-4,b,b+1e-4);
+  if(o.d<1e-6){for(const l of BK)l.push(o);continue}
+  let lo=Math.min(a,b),hi=Math.max(a,b);const add=(p,q)=>{for(let i=bk(p-2e-4);i<=bk(q+2e-4);i++)BK[i].push(o)};
+  if(hi-lo<=Math.PI){add(lo,hi);if(lo<-Math.PI+3e-4)BK[NB-1].push(o);if(hi>Math.PI-3e-4)BK[0].push(o)}else{add(hi,Math.PI);add(-Math.PI,lo)}}
+ ang.sort((p,q)=>p-q);const pts=[];let last=null,p1=null,s1=null,s2=null;
+ for(const a of ang){if(last!==null&&a-last<1e-7)continue;last=a;const dx=Math.cos(a),dy=Math.sin(a);let best=Infinity,hit=null;
+  for(const o of BK[bk(Math.atan2(dy,dx))]){if(o.d>best)break;const s=o.s,sx=s[2]-s[0],sy=s[3]-s[1],den=dx*sy-dy*sx;if(Math.abs(den)<1e-12)continue;
+   const t=((s[0]-ox)*sy-(s[1]-oy)*sx)/den,u=((s[0]-ox)*dy-(s[1]-oy)*dx)/den;if(t>1e-9&&u>=-1e-9&&u<=1+1e-9&&t<best){best=t;hit=s}}
+  if(best<Infinity){const pt=[ox+dx*best,oy+dy*best];if(s1===hit&&s2===hit)pts[pts.length-1]=pt;else pts.push(pt);s2=s1;s1=hit;if(pts.length<2)s2=null}}
  return pts}
-function inPoly(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+/* inside test: remembers where the outline crosses each row, since the same rows are asked about over and over */
+function inPoly(P,x,y){let m=P.xr;if(!m)m=P.xr=new Map();let r=m.get(y);
+ if(!r){r=[];for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y))r.push((xj-xi)*(y-yi)/(yj-yi)+xi)}r.sort((p,q)=>p-q);m.set(y,r)}
+ let lo=0,hi=r.length;while(lo<hi){const k=(lo+hi)>>1;if(r[k]>x)hi=k;else lo=k+1}return((r.length-lo)&1)===1}
 const SMP=[[.5,.5],[.2,.2],[.8,.2],[.2,.8],[.8,.8]];
 function allLights(){const m=M;return m.lights.concat(m.tokens.filter(o=>o.light).map(o=>({x:o.x,y:o.y,b:o.light.b,d:o.light.d})),m.props.filter(p=>p.light).map(p=>{const f=foot(p);return{x:f.x+(f.w-1)/2,y:f.y+(f.h-1)/2,b:p.light.b,d:p.light.d}}))}
 let VIEWS=[];
@@ -501,7 +520,8 @@ function sightProps(){return M.props.filter(p=>p.sight&&p.t!=='note').map(p=>{co
  return{p,f,segs,pts}})}
 function computeVis(w,h){V=new Map();VP=null;LP=[];VIEWS=[];const vs=viewers();if(!vs.length)return;const m=M;
  const amb=m.ambient==='bright'?2:m.ambient==='dim'?1:0,base=buildSegs(w,h),SP=sightProps(),segsFrom=(x,y)=>SP.length?base.concat(...SP.filter(q=>!inFoot(q.p,x,y)).map(q=>q.segs)):base,span=Math.max(w,h)+2;
- if(amb<2)for(const l of allLights()){const b=num(l.b,4),r=b+num(l.d,b),cx=num(l.x)+.5,cy=num(l.y)+.5;LP.push({cx,cy,b:b+.5,r:r+.5,P:visPoly(cx,cy,segsFrom(cx,cy),r+1.5)})}
+ if(amb<2){const sk=SP.map(q=>[q.f.x,q.f.y,q.f.w,q.f.h,q.p.t==='custom'&&q.p.round?1:0].join()).join(';');if(SEGC.sk!==sk){SEGC.sk=sk;SEGC.lp=new Map()}
+  for(const l of allLights()){const b=num(l.b,4),r=b+num(l.d,b),cx=num(l.x)+.5,cy=num(l.y)+.5,k=cx+','+cy+','+r;let P=SEGC.lp.get(k);if(!P){if(SEGC.lp.size>400)SEGC.lp.clear();SEGC.lp.set(k,P=visPoly(cx,cy,segsFrom(cx,cy),r+1.5))}LP.push({cx,cy,b:b+.5,r:r+.5,P})}}
  for(const t of vs){const Vt=new Map();
   const dv=dvSq(t),dvR=dv>0?dv+.5:.75,ox=num(t.x)+.5,oy=num(t.y)+.5;
   const lim=(amb>0||LP.length)?span:dvR+1.5,P=visPoly(ox,oy,segsFrom(ox,oy),lim);
@@ -514,7 +534,7 @@ function computeVis(w,h){V=new Map();VP=null;LP=[];VIEWS=[];const vs=viewers();i
     if(lv===0&&Math.hypot(px-ox,py-oy)<=dvR)lv=.5;if(lv>best)best=lv}
    if(x===t.x&&y===t.y)best=Math.max(best,.5);if(best>0)Vt.set(x+','+y,best)}
   for(const [q,v] of [...Vt]){const [x,y]=q.split(',').map(Number);for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]){const a=x+dx,b=y+dy;if(a<0||b<0||a>=w||b>=h||!opq(cellAt(a,b)))continue;const n=a+','+b;if(!(-(Vt.get(n)||0)>=v))Vt.set(n,-v)}}
-  for(const q of SP){if(inFoot(q.p,ox,oy))continue;let lv=0;for(const [px,py] of q.pts)lv=Math.max(lv,level(px,py));
+  for(const q of SP){if(inFoot(q.p,ox,oy))continue;let lv=0;if(q.f.x-1<=bx1&&q.f.x+q.f.w+1>=bx0&&q.f.y-1<=by1&&q.f.y+q.f.h+1>=by0)for(const [px,py] of q.pts){lv=Math.max(lv,level(px,py));if(lv===2)break}
    for(let y=q.f.y;y<q.f.y+q.f.h;y++)for(let x=q.f.x;x<q.f.x+q.f.w;x++){if(opq(cellAt(x,y)))continue;if(lv)Vt.set(x+','+y,-lv);else Vt.delete(x+','+y)}}
   VIEWS.push({t,V:Vt,VP:P,VIS:{amb,dvR,ox,oy}})}
  for(const vw of VIEWS)for(const [k,v] of vw.V){const c=V.get(k)||0;if(v>0?(!(c>0)||v>c):(!(c>0)&&-v>-c))V.set(k,v)}
@@ -522,16 +542,23 @@ function computeVis(w,h){V=new Map();VP=null;LP=[];VIEWS=[];const vs=viewers();i
 /* movement is only counted for tokens in the turn order of a running fight; otherwise you can walk anywhere you've explored */
 function inFight(t){if(!t)return false;const T=isPlayer()?PT&&{on:true,l:PT.l.map(e=>({id:e.i}))}:M.turns;return !!(T&&T.on&&T.l.some(e=>String(e.id)===String(t.id)))}
 function reach(t){const out=new Map(),free=!inFight(t),bud=free?Math.max(1,speedSq(t)):Math.floor(speedSq(t)*(t.dash?2:1))-num(t.used);if(bud<=0)return out;
- const occ=new Map();for(const o of M.tokens)if(o!==t)occ.set(o.x+','+o.y,o);
- const dist=new Map([[t.x+','+t.y,0]]),prev=new Map();const open=[[[t.x,t.y]]];
- for(let d=0;d<open.length;d++)for(const [x,y] of open[d]||[]){if(d>dist.get(x+','+y))continue;
-  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy,k=nx+','+ny,c=cellAt(nx,ny);if(blocked(nx,ny))continue;
-   const o=occ.get(k);if(o&&o.kind==='enemy'&&V.get(k)>0)continue;
-   if(dx&&dy){if(blocked(nx,y)||blocked(x,ny))continue;if(mvb(x,y,nx,y)||mvb(nx,y,nx,ny)||mvb(x,y,x,ny)||mvb(x,ny,nx,ny))continue}
-   else if(mvb(x,y,nx,ny))continue;
-   if(M.lines.some(l=>segX(x+.5,y+.5,nx+.5,ny+.5,l)))continue;
-   const nd=d+(SLOW.has(c)?2:1);if(nd>bud&&!(free&&EX.has(k)))continue;if(nd<(dist.has(k)?dist.get(k):1e9)){dist.set(k,nd);prev.set(k,x+','+y);(open[nd]=open[nd]||[]).push([nx,ny])}}}
- for(const [k,d] of dist)if(d>0&&!occ.has(k))out.set(k,d);out.prev=prev;return out}
+ /* plain number arrays instead of text keys, so even a fully explored giant map answers at once */
+ const W=M.w,H=M.h,N=W*H,BL=new Uint8Array(N),HB=new Uint8Array(N),VB=new Uint8Array(N),SL=new Uint8Array(N),LN=new Uint8Array(N),OC=new Uint8Array(N),XM=new Uint8Array(N),D=new Int32Array(N).fill(1e9),PV=new Int32Array(N).fill(-1),inn=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+ if(!inn(t.x,t.y))return out;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=cellAt(x,y),q=y*W+x;if(nogo(c))BL[q]=1;else if(SLOW.has(c))SL[q]=1}
+ const mark=(k,A)=>{const [x,y]=k.split(',').map(Number);if(inn(x,y))A[y*W+x]=1};for(const k of LB)mark(k,BL);for(const k of PB)mark(k,BL);
+ for(const [k,e] of E)if(mbE(e)){const q=parseK(k);if(inn(q.x,q.y))(q.s==='h'?HB:VB)[q.y*W+q.x]=1}
+ for(const l of M.lines)for(let y=Math.max(0,Math.floor(Math.min(l[1],l[3]))-2);y<=Math.min(H-1,Math.ceil(Math.max(l[1],l[3]))+1);y++)for(let x=Math.max(0,Math.floor(Math.min(l[0],l[2]))-2);x<=Math.min(W-1,Math.ceil(Math.max(l[0],l[2]))+1);x++)LN[y*W+x]=1;
+ for(const o of M.tokens)if(o!==t&&inn(o.x,o.y))OC[o.y*W+o.x]=o.kind==='enemy'&&V.get(o.x+','+o.y)>0?2:1;
+ const mv=(ax,ay,bx,by)=>ay===by?VB[ay*W+Math.max(ax,bx)]:HB[Math.max(ay,by)*W+ax],seenSq=q=>(XM[q]||(XM[q]=EX.has(q%W+','+Math.floor(q/W))?1:2))===1;
+ const s0=t.y*W+t.x,open=[[s0]];D[s0]=0;
+ for(let d=0;d<open.length;d++)for(const q of open[d]||[]){if(d>D[q])continue;const x=q%W,y=(q-x)/W;
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(!inn(nx,ny))continue;const n=ny*W+nx;if(BL[n]||OC[n]===2)continue;const nd=d+(SL[n]?2:1);if(nd>=D[n])continue;
+   if(dx&&dy){if(BL[y*W+nx]||BL[ny*W+x]||mv(x,y,nx,y)||mv(nx,y,nx,ny)||mv(x,y,x,ny)||mv(x,ny,nx,ny))continue}else if(mv(x,y,nx,ny))continue;
+   if(LN[q]&&M.lines.some(l=>segX(x+.5,y+.5,nx+.5,ny+.5,l)))continue;
+   if(nd>bud&&!(free&&seenSq(n)))continue;D[n]=nd;PV[n]=q;(open[nd]=open[nd]||[]).push(n)}}
+ const ix=k=>{const [x,y]=k.split(',').map(Number);return inn(x,y)?y*W+x:-1},at=(x,y)=>{if(!inn(x,y))return false;const q=y*W+x;return D[q]>0&&D[q]<1e9&&!OC[q]};
+ return{at,has:k=>{const [x,y]=k.split(',').map(Number);return at(x,y)},get:k=>D[ix(k)],prev:{has:k=>{const q=ix(k);return q>=0&&PV[q]>=0},get:k=>{const p=PV[ix(k)];return p%W+','+Math.floor(p/W)}}}}
 
 /* ---------- drawing ---------- */
 const mbx=$('#mapbox');
@@ -546,23 +573,49 @@ function customG(p,C,play){const f=foot(p),W=f.w*C,H=f.h*C,X=f.x*C,Y=f.y*C,m=C*.
  return `<g class="pr">${sh}${L.map((l,i)=>`<text${tc?' class="hl"':''} x="${X+W/2}" y="${Y+H/2+fs*(.35+(i-(L.length-1)/2)*1.1)}" text-anchor="middle" font-size="${fs}">${esc(l)}</text>`).join('')}</g>`}
 function propG(p,C,cls='pr'){const D=PROPS[p.t];if(!D)return'';const f=foot(p),cx=(f.x+f.w/2)*C,cy=(f.y+f.h/2)*C;
  return `<g class="${cls}" transform="translate(${cx} ${cy}) rotate(${(p.r||0)*90}) translate(${-D.w*C/2} ${-D.h*C/2}) scale(${C})">${D.s}</g>`}
+const FOGS=new WeakMap();function fogSet(a){if(!Array.isArray(a))return new Set();const c=FOGS.get(a);if(c&&c.size===a.length)return c;const f=new Set(a);FOGS.set(a,f);return f}
+/* only the squares near the screen are drawn; scrolling fills in the rest (tilesCheck) */
+let TW=null,TD={};
+function tileWin(){const C=CS(),W=M.w,H=M.h,cw=mbx.clientWidth||innerWidth,ch=mbx.clientHeight||innerHeight,pd=cw<700?12:48;
+ const mx=Math.max(8,Math.ceil(cw/C*.4)),my=Math.max(8,Math.ceil(ch/C*.4)),svg=mbx.querySelector('svg.map');let l=mbx.scrollLeft-pd,t=mbx.scrollTop-pd;
+ if(svg&&TD.C===C&&svg.getAttribute('width')===String(W*C)){const s=svg.getBoundingClientRect(),b=mbx.getBoundingClientRect();l=b.left-s.left;t=b.top-s.top}
+ if(W*C+2*pd<=cw)l=0;if(H*C+2*pd<=ch)t=0;
+ const a=(v,n)=>Math.max(0,Math.min(n,v)),v=[Math.floor(l/C),Math.floor(t/C),Math.ceil((l+cw)/C),Math.ceil((t+ch)/C)];
+ return{see:[a(v[0],W),a(v[1],H),a(v[2],W),a(v[3],H)],x0:a(v[0]-mx,W),y0:a(v[1]-my,H),x1:a(v[2]+mx,W),y1:a(v[3]+my,H)}}
+function tiles(w,C){const {play,prev}=TD,many=(w.x1-w.x0)*(w.y1-w.y0)>5000,o={fl:'',flg:'',ter:'',gr:'',rk:'',ro:'',rockv:'',dm:'',dv:'',exr:'',rc:'',under:''},T={};
+ const ex=k=>!play||EX.has(k),run=(x0,x1,Y)=>`M${x0*C} ${Y}H${x1*C}v${C}H${x0*C}z`;let B=null;if(!play&&ed.under)B=M.floors[M.floors.findIndex(f=>f.id===M.cur)-1];
+ for(let y=w.y0;y<w.y1;y++){const Y=y*C,st={},put=(n,x)=>{const r=st[n];if(r&&r[1]===x)r[1]=x+1;else{if(r)end(n,r);st[n]=[x,x+1]}},end=(n,r)=>{const d=run(r[0],r[1],Y);if(n.startsWith('t-'))T[n]=(T[n]||'')+d;else o[n]+=d};
+  for(let x=w.x0;x<w.x1;x++){const c=cellAt(x,y),X=x*C;
+   if(c===' '&&!play&&!prev){if(B&&(B.rows[y]||'')[x]>' ')put('under',x);continue}const k=x+','+y;
+   if(c==='#'){put('rk',x);if(!opq(cellAt(x,y-1))&&ex(x+','+(y-1)))o.ro+=`M${X} ${Y}h${C}`;if(!opq(cellAt(x,y+1))&&ex(x+','+(y+1)))o.ro+=`M${X} ${Y+C}h${C}`;if(!opq(cellAt(x-1,y))&&ex((x-1)+','+y))o.ro+=`M${X} ${Y}v${C}`;if(!opq(cellAt(x+1,y))&&ex((x+1)+','+y))o.ro+=`M${X+C} ${Y}v${C}`}
+   else if(c!==' '){put('fl',x);const sq=`M${X} ${Y}h${C}v${C}h-${C}z`,cls=TCLS[c];o.flg+=sq;if(cls){put(cls,x);if(c!=='o')o.gr+=sq}
+    if(c==='c'){const a=C*.1,z=C-2*a;o.cr=(o.cr||'')+`<rect class="cr" x="${X+a}" y="${Y+a}" width="${z}" height="${z}"/><path class="cr" d="M${X+a} ${Y+a}L${X+a+z} ${Y+a+z}M${X+a+z} ${Y+a}L${X+a} ${Y+a+z}"/>`}}
+   else if(B&&(B.rows[y]||'')[x]>' ')put('under',x);
+   if(play||prev){const lv=V.get(k);if(play&&EX.has(k))put('exr',x);if(lv<0)put('rockv',x);else if(lv===.5)put('dv',x);else if(lv===1)put('dm',x)}
+   if(R&&R.at&&R.at(x,y)){if(many)o.rcp=(o.rcp||'')+`M${X+1} ${Y+1}h${C-2}v${C-2}h${2-C}z`;else o.rc+=`<rect class="rc${TD.free}" data-cell="${k}" x="${X+3}" y="${Y+3}" width="${C-6}" height="${C-6}" rx="4"/>`}}
+  for(const n in st)end(n,st[n])}
+ for(const n in T)o.ter+=`<path class="${n}" d="${T[n]}"/>`;o.ter+=o.cr||'';if(o.rcp)o.rc=`<path class="rc${TD.free}" data-many d="${o.rcp}"/>`;return o}
+function propTiles(w,C){const play=TD.play;let pl='',ph='',nt='';for(const p of M.props){const f=foot(p),pad=p.t==='note'?16:1;if(f.x-pad>=w.x1||f.y-pad>=w.y1||f.x+f.w+pad<=w.x0||f.y+f.h+pad<=w.y0)continue;
+  if(play){let s=false;for(let y=f.y;y<f.y+f.h&&!s;y++)for(let x=f.x;x<f.x+f.w;x++)if(EX.has(x+','+y)){s=true;break}if(!s)continue}
+  if(p.t==='note'){nt+=noteG(p,C,play);continue}
+  const g=p.t==='custom'?customG(p,C,play):propG(p,C);if(PROPS[p.t].low)pl+=g;else ph+=g}
+ return{pl,ph,nt}}
+function fogBox(w,C){return `x="${w.x0*C}" y="${w.y0*C}" width="${(w.x1-w.x0)*C}" height="${(w.y1-w.y0)*C}"`}
+function tilesCheck(){if(!TW||TD.C!==CS()||!mbx.clientWidth)return;const n=tileWin(),s=n.see;if(s[0]>=TW.x0&&s[1]>=TW.y0&&s[2]<=TW.x1&&s[3]<=TW.y1)return;
+ TW=n;const C=TD.C,o=Object.assign(tiles(n,C),propTiles(n,C));for(const k of ['fl','flg','gr','rk','ro','rockv','dm','dv','exr','under']){const e=document.getElementById('tl-'+k);if(e)e.setAttribute('d',o[k])}
+ for(const k of ['ter','rc','pl','ph','nt']){const e=document.getElementById('tl-'+k);if(e)e.innerHTML=o[k]}
+ for(const e of mbx.querySelectorAll('.fgb')){e.setAttribute('x',n.x0*C);e.setAttribute('y',n.y0*C);e.setAttribute('width',(n.x1-n.x0)*C);e.setAttribute('height',(n.y1-n.y0)*C)}}
+mbx.addEventListener('scroll',tilesCheck,{passive:true});if(window.ResizeObserver)new ResizeObserver(tilesCheck).observe(mbx);
 function drawMap(){const box=mbx,m=M;
  const play=ed.mode==='play',prev=!play&&ed.preview&&!!me();
  E=new Map();for(const w of m.walls)E.set(String(w),{t:'wall'});m.doors.forEach(d=>E.set(`${d.s}:${d.x},${d.y}`,d));buildBlocks();
  const w=m.w,h=m.h,C=CS();scalePatterns(C);
  if(play||prev)computeVis(w,h);else{V=new Map();VP=null;LP=[]}
- if(play){EX=new Set();let ch=false;for(const vw of VIEWS){const id=String(vw.t.id),f=new Set(m.fog[id]||[]),n=f.size;for(const k of vw.V.keys())f.add(k);if(f.size!==n){m.fog[id]=[...f];ch=true}for(const k of f)EX.add(k)}if(ch)saveSoon()}
- const ex=k=>!play||EX.has(k);
+ if(play){EX=new Set();let ch=false;for(const vw of VIEWS){const id=String(vw.t.id),f=fogSet(m.fog[id]),n=f.size;for(const k of vw.V.keys())f.add(k);if(f.size!==n){FOGS.set(m.fog[id]=[...f],f);ch=true}if(VIEWS.length===1)EX=f;else for(const k of f)EX.add(k)}if(ch)saveSoon()}
  const t=me();R=(play&&sel&&t)?reach(t):null;
  box.classList.toggle('edit',!play);for(const c of [...box.classList])if(c.startsWith('t-'))box.classList.remove(c);if(!play)box.classList.add('t-'+ed.tool);
- let fl='',ter='',rk='',ro='',wl='',wd='',dr='',hit='',lt='',lr='',exr='',rockv='',dm='',dv='',rc='',tk='',sl='',pl='',ph='',nt='',gr='';
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=cellAt(x,y);if(c===' '&&!play&&!prev)continue;const X=x*C,Y=y*C,k=x+','+y;
-  if(c==='#'){rk+=`M${X} ${Y}h${C}v${C}h-${C}z`;[[0,-1,`M${X} ${Y}h${C}`],[0,1,`M${X} ${Y+C}h${C}`],[-1,0,`M${X} ${Y}v${C}`],[1,0,`M${X+C} ${Y}v${C}`]].forEach(([dx,dy,p])=>{if(!opq(cellAt(x+dx,y+dy))&&ex((x+dx)+','+(y+dy)))ro+=p})}
-  else if(c!==' '){fl+=`<rect x="${X}" y="${Y}" width="${C}" height="${C}"/>`;const cls=TCLS[c];if(cls){ter+=`<rect class="${cls}" x="${X}" y="${Y}" width="${C}" height="${C}"/>`;if(c!=='o')gr+=`M${X} ${Y}h${C}v${C}h-${C}z`}
-   if(c==='c'){const a=C*.1,z=C-2*a;ter+=`<rect class="cr" x="${X+a}" y="${Y+a}" width="${z}" height="${z}"/><path class="cr" d="M${X+a} ${Y+a}L${X+a+z} ${Y+a+z}M${X+a+z} ${Y+a}L${X+a} ${Y+a+z}"/>`}}
-  const sq=`M${X} ${Y}h${C}v${C}h-${C}z`,lv=V.get(k);
-  if(play&&EX.has(k))exr+=sq;
-  if(lv<0)rockv+=sq;else if(lv===.5)dv+=sq;else if(lv===1)dm+=sq}
+ let wl='',wd='',dr='',hit='',lt='',lr='',tk='',sl='';
+ TW=tileWin();TD={C,play,prev,free:R&&!inFight(t)?' free':''};const {fl,flg,ter,gr,rk,ro,rockv,dm,dv,exr,rc,under}=tiles(TW,C),FX=fogBox(TW,C),FB='class="fgb" '+FX;
  const seen=(s,x,y)=>!play||EX.has(x+','+y)||(s==='h'?EX.has(x+','+(y-1)):EX.has((x-1)+','+y));
  const seg=(s,x,y,a,b)=>s==='h'?`M${x*C+a*C} ${y*C}H${x*C+b*C}`:`M${x*C} ${y*C+a*C}V${y*C+b*C}`;
  for(const k of E.keys()){const e=E.get(k);if(e.t!=='wall')continue;const {s,x,y}=parseK(k);if(Number.isFinite(x)&&Number.isFinite(y)&&seen(s,x,y))wl+=seg(s,x,y,0,1)}
@@ -580,13 +633,10 @@ function drawMap(){const box=mbx,m=M;
   if(play)hit+=s==='h'?`<rect class="hit" data-door="${i}" x="${X+.1*C}" y="${Y-C*.3}" width="${C*.8}" height="${C*.6}"/>`:`<rect class="hit" data-door="${i}" x="${X-C*.3}" y="${Y+.1*C}" width="${C*.6}" height="${C*.8}"/>`});
  const radius=(x,y,b,d)=>{const cx=(x+.5)*C,cy=(y+.5)*C;return `<circle class="lr" cx="${cx}" cy="${cy}" r="${(b+.5)*C}"/><circle class="lr d" cx="${cx}" cy="${cy}" r="${(b+d+.5)*C}"/>`};
  const selRef=!play&&ed.sel?ed.sel.ref:null;
- for(const p of m.props){const f=foot(p);if(play){let s=false;for(let y=f.y;y<f.y+f.h&&!s;y++)for(let x=f.x;x<f.x+f.w;x++)if(EX.has(x+','+y)){s=true;break}if(!s)continue}
-  if(p.t==='note'){nt+=noteG(p,C,play);continue}
-  const g=p.t==='custom'?customG(p,C,play):propG(p,C);if(PROPS[p.t].low)pl+=g;else ph+=g;
-  if(!play&&p.light&&(selRef===p||ed.tool==='lights'))lr+=radius(f.x+(f.w-1)/2,f.y+(f.h-1)/2,num(p.light.b,4),num(p.light.d,4))}
+ if(!play)for(const p of m.props)if(p.light&&p.t!=='note'&&(selRef===p||ed.tool==='lights')){const f=foot(p);lr+=radius(f.x+(f.w-1)/2,f.y+(f.h-1)/2,num(p.light.b,4),num(p.light.d,4))}
+ const {pl,ph,nt}=propTiles(TW,C);
  for(const l of m.lights){if(play&&!EX.has(l.x+','+l.y))continue;const cx=(num(l.x)+.5)*C,cy=(num(l.y)+.5)*C,r=C*.12;let rays='';for(let a=0;a<8;a++){const q=a*Math.PI/4;rays+=`M${cx+Math.cos(q)*r*1.6} ${cy+Math.sin(q)*r*1.6}L${cx+Math.cos(q)*r*2.6} ${cy+Math.sin(q)*r*2.6}`}lt+=`<path class="lt" d="${rays}"/><circle class="lt" cx="${cx}" cy="${cy}" r="${r}"/>`;
   if(!play&&(selRef===l||ed.tool==='lights'))lr+=radius(num(l.x),num(l.y),num(l.b,4),num(l.d,num(l.b,4)))}
- const rfree=R&&!inFight(t)?' free':'';if(R)for(const [k] of R){const [x,y]=k.split(',').map(Number);rc+=`<rect class="rc${rfree}" data-cell="${k}" x="${x*C+3}" y="${y*C+3}" width="${C-6}" height="${C-6}" rx="4"/>`}
  for(const o of m.tokens){const k=o.x+','+o.y;if(play&&o!==t&&!(V.get(k)>0))continue;const cx=(num(o.x)+.5)*C,cy=(num(o.y)+.5)*C,r=C*.36;
   if(!play&&o.light&&selRef===o)lr+=radius(num(o.x),num(o.y),num(o.light.b,4),num(o.light.d,num(o.light.b,4)));
   const ini=String(o.name||'?').split(/\s+/).map(s=>s[0]||'').join('').slice(0,2).toUpperCase();
@@ -600,21 +650,20 @@ function drawMap(){const box=mbx,m=M;
  if(play||prev){
   let lit='';LP.forEach((L,i)=>{if(L.P.length<3)return;defs+=`<clipPath id="cpL${i}" clipPathUnits="userSpaceOnUse"><polygon points="${pp(L.P)}"/></clipPath>`;lit+=`<g clip-path="url(#cpL${i})"><circle cx="${L.cx*C}" cy="${L.cy*C}" r="${L.r*C}" fill="url(#vg)"/></g>`});
   VIEWS.forEach((vw,j)=>{if(!vw.VP||vw.VP.length<3)return;defs+=`<clipPath id="cpP${j}" clipPathUnits="userSpaceOnUse"><polygon points="${pp(vw.VP)}"/></clipPath>`;
-   const I=vw.VIS.amb>=1?`<rect width="${w*C}" height="${h*C}" fill="#000"/>`:`<circle cx="${vw.VIS.ox*C}" cy="${vw.VIS.oy*C}" r="${vw.VIS.dvR*C}" fill="url(#vg)"/>`;
+   const I=vw.VIS.amb>=1?`<rect ${FB} fill="#000"/>`:`<circle cx="${vw.VIS.ox*C}" cy="${vw.VIS.oy*C}" r="${vw.VIS.dvR*C}" fill="url(#vg)"/>`;
    vis+=`<g clip-path="url(#cpP${j})">${I}${lit}</g>`});
   if(VIEWS.length===1)clipP=' clip-path="url(#cpP0)"';
-  if(vis)vis+=`<path d="${rockv}" fill="#000"/>`;
+  if(vis)vis+=`<path id="tl-rockv" d="${rockv}" fill="#000"/>`;
   defs+=`<g id="visg">${vis}</g>`;
-  const mk=(id,extra)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w*C}" height="${h*C}"><rect width="${w*C}" height="${h*C}" fill="#fff"/>${extra}<use href="#visg"/></mask>`;
-  if(play){defs+=mk('mEx','')+mk('mUn',`<path d="${exr}" fill="#000"/>`);fog=`<rect class="ex" width="${w*C}" height="${h*C}" mask="url(#mEx)"/><rect class="un" width="${w*C}" height="${h*C}" mask="url(#mUn)"/>`}
-  else{defs+=mk('mPv','');fog=`<rect class="un" opacity=".5" width="${w*C}" height="${h*C}" mask="url(#mPv)"/>`}}
+  const mk=(id,extra)=>`<mask id="${id}" maskUnits="userSpaceOnUse" ${FB}><rect ${FB} fill="#fff"/>${extra}<use href="#visg"/></mask>`;
+  if(play){defs+=mk('mEx','')+mk('mUn',`<path id="tl-exr" d="${exr}" fill="#000"/>`);fog=`<rect class="ex fgb" ${FX} mask="url(#mEx)"/><rect class="un fgb" ${FX} mask="url(#mUn)"/>`}
+  else{defs+=mk('mPv','');fog=`<rect class="un fgb" opacity=".5" ${FX} mask="url(#mPv)"/>`}}
  const sw_=Math.max(3,C*.13);
- let under='';if(!play&&ed.under){const B=M.floors[M.floors.findIndex(f=>f.id===M.cur)-1];if(B){let d='';B.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!==' '&&cellAt(x,y)===' ')d+=`M${x*C} ${y*C}h${C}v${C}h-${C}z`});under=`<path d="${d}" fill="rgba(201,195,255,.13)"/>`}}
- box.innerHTML=`<div class="cv"><svg class="map" width="${w*C}" height="${h*C}" viewBox="0 0 ${w*C} ${h*C}" role="img" aria-label="Map of ${esc(m.name||'the area')}"><defs>${defs}</defs>${under}<g class="fl">${fl}</g>${ter}<path class="gr" d="${gr}"/><path class="rk" d="${rk}"/><g${clipP}><path class="dm" d="${dm}"/><path class="dv" d="${dv}"/></g>${pl}${ph}${play?nt:''}${fog}<path class="ro" d="${ro}"/><path class="wl" stroke-width="${sw_}" d="${wl}"/><path class="wd" stroke-width="${sw_}" d="${wd}"/>${dr}${lt}${play?'':nt}${lr}${hit}${rc}<rect id="hov" class="hov" x="-99" y="-99" width="${C-6}" height="${C-6}" rx="4"/><g id="pghost"></g><path id="ehov" class="ehov" d=""/><circle id="vhov" class="vh" cx="-99" cy="-99" r="4.5"/><rect id="rprev" class="rprev" x="-99" y="-99" width="0" height="0"/><text id="rlab" class="rlab" x="-99" y="-99"></text>${tk}${sl}<g id="meas"></g></svg></div>`;drawMeas();
+ box.innerHTML=`<div class="cv"><svg class="map" width="${w*C}" height="${h*C}" viewBox="0 0 ${w*C} ${h*C}" role="img" aria-label="Map of ${esc(m.name||'the area')}"><defs>${defs}</defs><path id="tl-under" fill="rgba(201,195,255,.13)" d="${under}"/><path id="tl-fl" class="fl nos" d="${fl}"/><path id="tl-flg" class="flg" d="${flg}"/><g id="tl-ter">${ter}</g><path id="tl-gr" class="gr" d="${gr}"/><path id="tl-rk" class="rk" d="${rk}"/><g${clipP}><path id="tl-dm" class="dm" d="${dm}"/><path id="tl-dv" class="dv" d="${dv}"/></g><g id="tl-pl">${pl}</g><g id="tl-ph">${ph}</g>${play?`<g id="tl-nt">${nt}</g>`:''}${fog}<path id="tl-ro" class="ro" d="${ro}"/><path class="wl" stroke-width="${sw_}" d="${wl}"/><path class="wd" stroke-width="${sw_}" d="${wd}"/>${dr}${lt}${play?'':`<g id="tl-nt">${nt}</g>`}${lr}${hit}<g id="tl-rc">${rc}</g><rect id="hov" class="hov" x="-99" y="-99" width="${C-6}" height="${C-6}" rx="4"/><g id="pghost"></g><path id="ehov" class="ehov" d=""/><circle id="vhov" class="vh" cx="-99" cy="-99" r="4.5"/><rect id="rprev" class="rprev" x="-99" y="-99" width="0" height="0"/><text id="rlab" class="rlab" x="-99" y="-99"></text>${tk}${sl}<g id="meas"></g></svg></div>`;drawMeas();
  if(play){if(t){const tot=Math.floor(speedSq(t)*(t.dash?2:1)),left=Math.max(0,tot-num(t.used)),lv=V.get(t.x+','+t.y);
   const ft=inFight(t);$('#mstat').textContent=ft?`${left*5} / ${tot*5} ft`:'Free, no limit outside a fight';$('#dashw').hidden=!ft;$('#mlight').textContent=lv===2?'Bright light':lv===1?'Dim light':dvSq(t)?'Darkness · darkvision':'Darkness';$('#dash').checked=!!t.dash;$('#undo').disabled=!(Array.isArray(t.hist)&&t.hist.length)}
   else{$('#mstat').textContent=allMode()?'Everyone on this floor':'No token';$('#mlight').textContent=allMode()?'Pick one token under Viewing as to move it.':''}}
- $('#zl').textContent=Math.round(zoom*100)+'%';gridBg();drawFloors();drawClimb();rehover();drawTurns()}
+ $('#zl').textContent=Math.round(zoom*100)+'%';gridBg();drawFloors();drawClimb();rehover();drawTurns();drawRotBtn()}
 function gridBg(){const svg=mbx.querySelector('svg');if(!svg||ed.mode==='play'){mbx.style.backgroundSize='';mbx.style.backgroundPosition='';return}const C=CS(),s=svg.getBoundingClientRect(),b=mbx.getBoundingClientRect();
  const ox=((s.left-b.left+mbx.scrollLeft)%C+C)%C,oy=((s.top-b.top+mbx.scrollTop)%C+C)%C;mbx.style.backgroundSize=`${C}px ${C}px`;mbx.style.backgroundPosition=`${ox}px ${oy}px`}
 addEventListener('resize',()=>gridBg());
@@ -658,10 +707,11 @@ const ICON={pan:'<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3
  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4H4v12h1" stroke-dasharray="3 2.4"/>',
  erasebox:'<rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 2.4"/><path d="M9 9l6 6M15 9l-6 6"/>',
  erase:'<path d="M4 16l9.5-9.5 6 6L13 19H7z"/><path d="M9 11.5l6 6M7 19h13"/>'};
-const TOOLS=[['select','Select','V'],['pan','Move view','H'],'|',['paint','Brush','B'],['rect','Rectangle','U'],['oval','Circle','O'],['fill','Fill','F'],['room','Room','R'],['walls','Walls','W'],['doors','Doors','D'],'|',['props','Props','P'],['lights','Lights','L'],['tokens','Tokens','T'],'|',['copy','Copy area','C'],['erase','Erase','E'],['erasebox','Erase box','X']];
+const TOOLS=[['select','Select','1','V'],['pan','Move view','2','H'],'|',['paint','Brush','3','B'],['rect','Rectangle','4','U'],['oval','Circle','5','O'],['fill','Fill','6','F'],['room','Room','7','R'],['walls','Walls','8','W'],['doors','Doors','9','D'],'|',['props','Props','P'],['lights','Lights','L'],['tokens','Tokens','T'],'|',['copy','Copy area','C'],['erase','Erase','E'],['erasebox','Erase box','X']];
 const TN={};for(const t of TOOLS)if(t!=='|')TN[t[0]]=t[1];
 const TG={paint:'g',rect:'g',oval:'g',fill:'g',room:'w',walls:'w',doors:'w',erase:'e',erasebox:'e'},TREP={g:'paint',w:'room',e:'erase'};
-$('#tools').innerHTML=TOOLS.map(t=>t==='|'?'<span class="vr"></span>':`<button class="tool" ${TG[t[0]]?`data-g="${TG[t[0]]}"`:''} data-tool="${t[0]}" title="${t[1]} (${t[2]})" aria-label="${t[1]}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg></button>`).join('');
+$('#tools').innerHTML=TOOLS.map(t=>t==='|'?'<span class="vr"></span>':`<button class="tool" ${TG[t[0]]?`data-g="${TG[t[0]]}"`:''} data-tool="${t[0]}" title="${t[1]} (${t[2]})" aria-label="${t[1]}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg><kbd aria-hidden="true">${t[2]}</kbd></button>`).join('');
+$('#keys').innerHTML=[['Q','Rotate prop'],['M','Measure'],['0','Fit to screen'],['+ −','Zoom'],['Del','Delete selected'],['Space','Hold to pan']].map(([k,n])=>`<span><kbd>${k}</kbd>${n}</span>`).join('');
 const tsv=inner=>`<svg class="paper" viewBox="0 0 36 36" aria-hidden="true">${inner}</svg>`;
 const tileSw=c=>c==='#'?'<rect class="rk" width="36" height="36"/>':c===' '?'<rect width="36" height="36" fill="#101118"/><path d="M12 0V36M24 0V36M0 12H36M0 24H36" stroke="rgba(201,195,255,.3)"/>':c==='o'?'<rect class="t-pit" width="36" height="36"/>':`<rect class="fl" width="36" height="36"/>${TCLS[c]?`<rect class="${TCLS[c]}" width="36" height="36"/>`:''}${c==='c'?'<rect class="cr" x="4" y="4" width="28" height="28"/><path class="cr" d="M4 4L32 32M32 4L4 32"/>':''}`;
 const WSW={walls:'<rect class="fl" width="36" height="36"/><path class="wd" stroke-width="5" d="M4 32L32 4"/>',room:'<rect class="fl" width="36" height="36"/><rect class="wl" stroke-width="4" x="6" y="7" width="24" height="22" fill="none"/>',
@@ -707,8 +757,10 @@ $('#side').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setTool(b.dataset.goto);const f=e.target.closest('[data-flip]');if(f){flipClip(f.dataset.flip);rehover()}const q=e.target.closest('[data-stop]');if(q){if(q.dataset.stop==='1')setTool('select',true);else if(q.dataset.stop==='2')setTool('copy',true);else startStamp()}});
 $('#opts').addEventListener('input',e=>{const el=e.target,k=el.dataset.o;if(!k)return;const v=el.type==='checkbox'?el.checked:el.value;
  ({sq:()=>ed.sq=v,dopen:()=>ed.doorOpen=v,lb:()=>ed.lightB=num(v,0),ld:()=>ed.lightD=num(v,0),tname:()=>ed.tokName=v,tspd:()=>ed.tokSpeed=num(v,30),tdv:()=>ed.tokDv=num(v,0)})[k]?.();saveSoon()});
-function rotate(dir){const s=ed.sel;if(s&&s.kind==='prop'&&stillThere(s)){const snap=JSON.stringify(M),p=s.ref;p.r=((p.r||0)+dir+4)%4;const f=foot(p);p.x=Math.max(0,Math.min(M.w-f.w,p.x));p.y=Math.max(0,Math.min(M.h-f.h,p.y));commitSnap(snap);drawMap()}
+function rotate(dir){const s=ed.sel;if(s&&s.kind==='prop'&&stillThere(s)){const snap=JSON.stringify(M),p=s.ref;p.r=((p.r||0)+dir+4)%4;const f=foot(p);p.x=Math.max(0,Math.min(M.w-f.w,p.x));p.y=Math.max(0,Math.min(M.h-f.h,p.y));commitSnap(snap);if(p.t!=='custom'&&p.t!=='note')ed.propRot=p.r;drawMap()}
  else{ed.propRot=((ed.propRot||0)+dir+4)%4;saveSoon();toast('Rotation '+ed.propRot*90+'°')}}
+$('#rotf').onclick=()=>{rotate(1);drawProps()};
+function drawRotBtn(){const q=ed.sel,sp=q&&q.kind==='prop'&&stillThere(q)?q.ref:null;$('#rotf').hidden=ed.mode==='play'||meas.on||(sp?sp.t==='note':ed.tool!=='props'||!!PROPS[ed.propT]?.own)}
 $('#rotl').onclick=()=>rotate(-1);$('#rotr').onclick=()=>rotate(1);
 
 /* ---------- floor controls ---------- */
@@ -756,7 +808,7 @@ function clipGhost(p){const c=ed.clip,C=p.C,{x:X,y:Y}=clipAt(p);let h='',by={};i
 $('#selcopy').onclick=copySel;
 
 /* ---------- infinite canvas: keep a margin of empty grid around everything ---------- */
-const MINW=100,MINH=70,MAXS=400,room=n=>Math.max(30,ed.stamp&&ed.clip?n+6:0);
+const MINW=100,MINH=70,MAXS=480,room=n=>Math.max(30,ed.stamp&&ed.clip?n+6:0);
 function contentBox(){let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;const add=(x,y)=>{if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y};
  M.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!==' ')add(x,y)});
  const edgeAdd=k=>{const {s,x,y}=parseK(k);if(!Number.isFinite(x))return;add(x,y);if(s==='h')add(x,y-1);else add(x-1,y)};
@@ -947,7 +999,7 @@ mbx.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId)&&e.pointe
 mbx.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!edrag)clearHover()});
 
 /* ---------- measuring (nothing is saved, and it never reveals fog) ---------- */
-function setMeas(on){$('.stage').classList.toggle('ruling',on);setTimeout(drawClimb,0);meas.on=on;meas.drag=false;meas.A=meas.B=null;$('#mshapes').hidden=!on;$('#mtoggle').setAttribute('aria-pressed',String(on));mbx.classList.toggle('meas',on);
+function setMeas(on){$('.stage').classList.toggle('ruling',on);setTimeout(()=>{drawClimb();drawRotBtn()},0);meas.on=on;meas.drag=false;meas.A=meas.B=null;$('#mshapes').hidden=!on;$('#mtoggle').setAttribute('aria-pressed',String(on));mbx.classList.toggle('meas',on);
  for(const b of $$('[data-mshape]'))b.setAttribute('aria-pressed',String(b.dataset.mshape===meas.shape));
  if(on){$('#clearbar').hidden=true;clearHover();if(sel){sel=false;drawMap()}}drawMeas()}
 $('#mtoggle').onclick=()=>setMeas(!meas.on);
@@ -1128,7 +1180,7 @@ addEventListener('keydown',e=>{const ae=document.activeElement,tick=ae.tagName==
  if(ed.mode!=='edit')return;
  if(k==='q'){rotate(e.shiftKey?-1:1);drawProps();return}
  if(k==='delete'||k==='backspace'){delSel();return}if(k==='escape'){if(ed.tool==='copy')setTool('select',true);setSel(null);drawMap();return}
- const t=TOOLS.find(t=>t!=='|'&&t[2].toLowerCase()===k);if(t)setTool(t[0])});
+ const t=TOOLS.find(t=>t!=='|'&&(t[2].toLowerCase()===k||(t[3]||'').toLowerCase()===k));if(t)setTool(t[0])});
 addEventListener('keyup',e=>{if(e.key===' ')spaceDown=false});
 
 /* ---------- play test ---------- */
@@ -1156,6 +1208,7 @@ function playMove(e){if(!pdrag||e.pointerId!==pdrag.id)return;if(!pdrag.moved&&M
 function endDrag(e,cancel){if(!pdrag)return;const d=pdrag;pdrag=null;if(d.moved){justDragged=true;setTimeout(()=>{justDragged=false},0);
  const p=ptr(e),k=p.x+','+p.y;if(!cancel&&R&&R.has(k)){doMove(p.x,p.y,R.get(k));return}}drawMap()}
 mbx.addEventListener('click',e=>{if(ed.mode!=='play'||justDragged||walking||meas.on||held)return;const tg=document.elementFromPoint(e.clientX,e.clientY)||e.target;const dr=tg.closest('[data-door]');if(dr){toggleDoor(+dr.dataset.door);return}
+ if(tg.closest('[data-many]')&&R){const p=ptr(e),k=p.x+','+p.y;if(R.has(k)){doMove(p.x,p.y,R.get(k));return}}
  const c=tg.closest('[data-cell]');if(c&&R){const [x,y]=c.dataset.cell.split(',').map(Number);doMove(x,y,R.get(c.dataset.cell));return}
  if(!tg.closest('[data-tok]')&&sel){sel=false;drawMap()}});
 $('#dash').onchange=e=>{const t=me();if(!t)return;t.dash=e.target.checked;drawMap();saveSoon()};
@@ -1269,7 +1322,7 @@ function netPush(){clearTimeout(NET.tm);NET.tm=0;if(!NET.ready)return;const up={
  for(const id in RT.tok)if(!seen.has(id)&&(floorOf(RT.tok[id].pos.f)||RT.pub[RT.tok[id].pos.f])){up['tokens/'+id]=null;if(!('fog' in up))up['fog/'+id]=null;delete RT.tok[id];delete RT.fog[id]}
  for(const f of M.floors){const ds=doorState(f),rd=RT.doors[f.id]||(RT.doors[f.id]={});for(const k in ds)if(rd[k]!==ds[k]){up[`doors/${f.id}/${k}`]=ds[k];rd[k]=ds[k]}for(const k in rd)if(!(k in ds)){up[`doors/${f.id}/${k}`]=null;delete rd[k]}}
  if(now-NET.floorAt>800){let any=false;for(const f of M.floors){const s=pubFloor(f);if(s!==RT.pub[f.id]){up['floors/'+f.id]=s;RT.pub[f.id]=s;any=true}}
-  for(const id in RT.pub)if(!floorOf(id)){up['floors/'+id]=null;up['doors/'+id]=null;delete RT.pub[id];delete RT.doors[id]}if(any)NET.floorAt=now}
+  for(const id of new Set([...Object.keys(RT.pub),...Object.keys(RT.doors)]))if(!floorOf(id)){up['floors/'+id]=null;up['doors/'+id]=null;delete RT.pub[id];delete RT.doors[id]}if(any)NET.floorAt=now}
  else NET.tm=setTimeout(netPush,820-(now-NET.floorAt));
  if(PARTY)for(const p of PARTY.players){const r=RT.players[p.id];if(r&&(r.token||null)!==(p.token||null)){up[`players/${p.id}/token`]=p.token||null;r.token=p.token||null}}
  const tp=turnsPub();if(tp!==RT.turns){up.turns=tp;RT.turns=tp}
