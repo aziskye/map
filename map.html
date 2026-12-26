@@ -390,10 +390,10 @@ const SAMPLE={name:'The Old Watchpost',note:'',ambient:'dark',w:22,h:14,
  tokens:[{id:'me',name:'You',kind:'pc',x:4,y:4,speed:30,dv:60},{id:'g1',name:'Goblin',kind:'enemy',x:18,y:3,speed:30,dv:60},{id:'n1',name:'Old Merchant',kind:'npc',x:5,y:11,speed:25,dv:0,light:{b:4,d:4}}],
  explored:[]};
 let M=null;
-const UIK=['ebx','under','sq','clr','tool','terrain','shape','doorType','doorOpen','lightB','lightD','tokKind','tokName','tokSpeed','tokDv','preview','viewer','propT','propRot','tab'];
-const ed={ebx:{tiles:true,walls:true,props:true,lights:true,tokens:false},under:true,sq:false,clr:{tiles:true,walls:true,props:true,lights:true,tokens:true},mode:'edit',tool:'paint',terrain:'.',shape:'brush',doorType:'door',doorOpen:false,lightB:20,lightD:20,tokKind:'enemy',tokName:'Goblin',tokSpeed:30,tokDv:60,preview:false,viewer:'me',propT:'bed',propRot:0,tab:'build',sel:null};
+const UIK=['ebx','under','sq','clr','tool','terrain','shape','doorType','doorOpen','lightB','lightD','tokKind','tokName','tokSpeed','tokDv','preview','viewer','propT','propRot','tab','dmv'];
+const ed={ebx:{tiles:true,walls:true,props:true,lights:true,tokens:false},under:true,sq:false,clr:{tiles:true,walls:true,props:true,lights:true,tokens:true},mode:'edit',tool:'paint',terrain:'.',shape:'brush',doorType:'door',doorOpen:false,lightB:20,lightD:20,tokKind:'enemy',tokName:'Goblin',tokSpeed:30,tokDv:60,preview:false,viewer:'__dm',dmv:0,propT:'bed',propRot:0,tab:'build',sel:null};
 let undoS=[],redoS=[];
-function load(){try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o&&o.map&&Array.isArray(o.map.rows)){M=o.map;Object.assign(CL,{mid:o.mid||null,owner:o.owner||null,rev:num(o.rev),touched:!!o.touched});if(o.ui)for(const k of UIK)if(o.ui[k]!=null)ed[k]=o.ui[k];return}}catch(e){}
+function load(){try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o&&o.map&&Array.isArray(o.map.rows)){M=o.map;Object.assign(CL,{mid:o.mid||null,owner:o.owner||null,rev:num(o.rev),touched:!!o.touched});if(o.ui)for(const k of UIK)if(o.ui[k]!=null)ed[k]=o.ui[k];if(!ed.dmv){ed.viewer='__dm';ed.dmv=1}return}}catch(e){}
  M=JSON.parse(JSON.stringify(SAMPLE))}
 let svT;function saveSoon(){clearTimeout(svT);svT=setTimeout(saveNow,400);netSoon();cloudSoon()}
 function saveNow(){if(isPlayer())return;try{const ui={};for(const k of UIK)ui[k]=ed[k];localStorage.setItem(LSK,JSON.stringify({map:M,ui,mid:CL.mid,owner:CL.owner,rev:CL.rev,touched:CL.touched}))}catch(e){}}
@@ -422,7 +422,7 @@ const findTok=id=>allTokens().find(t=>String(t.id)===String(id));
 const tokFloor=id=>M.floors.find(f=>floorData(f).tokens.some(t=>String(t.id)===String(id)));
 function swapFloor(id){const a=floorOf(M.cur),b=floorOf(id);if(!b||a===b)return false;for(const k of FK)a[k]=M[k];for(const k of FK){M[k]=b[k];delete b[k]}M.cur=id;ed.sel=null;sel=false;return true}
 function switchFloor(id){if(walking||edrag||pdrag||!swapFloor(id))return;meas.A=meas.B=null;
- if(ed.mode==='play'&&!isPlayer()&&!allMode()&&!M.tokens.some(t=>String(t.id)===String(ed.viewer)))ed.viewer='__all';
+ if(ed.mode==='play'&&!isPlayer()&&!anyTok()&&!M.tokens.some(t=>String(t.id)===String(ed.viewer)))ed.viewer='__dm';
  clearHover();drawMap();drawProps();drawSettings();drawViewer();saveSoon()}
 function followViewer(){const f=tokFloor(ed.viewer);if(f)swapFloor(f.id)}
 function addFloor(up,copy){const snap=JSON.stringify(M),i=M.floors.findIndex(f=>f.id===M.cur),id='f'+uid();let n=M.floors.length+1;while(M.floors.some(f=>f.name==='Floor '+n))n++;
@@ -445,12 +445,12 @@ function linkStairs(st,to){const snap=JSON.stringify(M);if(to)st.to=to;else dele
   toast('Linked. Matching stairs are on '+floorOf(to).name+'.')}
  commitSnap(snap);afterAll()}
 function freeSpot(gx,gy,S=1){for(let r=0;r<=6;r++)for(let y=gy-r;y<=gy+r;y++)for(let x=gx-r;x<=gx+r;x++)if(cheb(x,y,gx,gy)===r&&!anyCell(x,y,S,(a,b)=>blocked(a,b)||tokAt(a,b)>=0))return[x,y];return null}
-function climb(){const t=me(),st=stairUnder(t);if(!st||walking)return;if(isPlayer()){netClimb(st);return}const from=M.cur,mate=mateOf(st,from),dx=Math.max(0,t.x-st.x),dy=Math.max(0,t.y-st.y);
+function climb(){const t=me(),st=stairUnder(t);if(!st||walking)return;if(!canMove(t)){notYet(t);return}if(isPlayer()){netClimb(st);return}const from=M.cur,mate=mateOf(st,from),dx=Math.max(0,t.x-st.x),dy=Math.max(0,t.y-st.y);
  let gx=st.x+dx,gy=st.y+dy;if(mate){const f=foot(mate);gx=mate.x+Math.min(dx,f.w-1);gy=mate.y+Math.min(dy,f.h-1)}
  M.tokens.splice(M.tokens.indexOf(t),1);swapFloor(st.to);buildBlocks();const spot=freeSpot(gx,gy,szOf(t));
  if(!spot){swapFloor(from);M.tokens.push(t);drawMap();toast('There is nowhere to stand up there.');return}
- t.x=spot[0];t.y=spot[1];t.hist=[];M.tokens.push(t);ed.viewer=t.id;drawMap();drawViewer();centerOn(t);saveSoon()}
-function drawClimb(){const b=$('#climb'),st=ed.mode==='play'&&!walking&&!meas.on?stairUnder(me()):null;b.hidden=!st;if(st)b.textContent='Take stairs to '+(st.toName||floorOf(st.to).name)}
+ t.x=spot[0];t.y=spot[1];t.hist=[];M.tokens.push(t);if(anyTok())ed.act=t.id;else ed.viewer=t.id;drawMap();drawViewer();centerOn(t);saveSoon()}
+function drawClimb(){const b=$('#climb'),st=ed.mode==='play'&&!walking&&!meas.on&&me()&&canMove(me())?stairUnder(me()):null;b.hidden=!st;if(st)b.textContent='Take stairs to '+(st.toName||floorOf(st.to).name)}
 function commitSnap(snap){if(snap!=null&&snap!==JSON.stringify(M)){undoS.push(snap);let sz=0;for(let i=undoS.length;i--;){sz+=undoS[i].length;if(i<undoS.length-100||(sz>6e7&&i<undoS.length-3)){undoS.splice(0,i+1);break}}redoS=[];updUndo();touch();saveSoon()}}
 function updUndo(){$('#undoE').disabled=!undoS.length||ed.mode==='play';$('#redoE').disabled=!redoS.length||ed.mode==='play'}
 function doUndo(){if(!undoS.length)return;if(NET.ready)netPush();redoS.push(JSON.stringify(M));const tn=M.turns;M=JSON.parse(undoS.pop());if(tn)M.turns=tn;else delete M.turns;ed.sel=null;normMap();applyAllLive();afterAll()}
@@ -470,8 +470,10 @@ const mbE=e=>!!e&&(e.t==='window'||sbE(e));
 const mvb=(a,b,c,d)=>mbE(E.get(ek(a,b,c,d)));
 const kindOf=k=>['pc','ally','enemy','npc'].includes(k)?k:'npc';
 const KL={pc:'Player',ally:'Ally',enemy:'Enemy',npc:'Neutral'},KDEF={pc:'Hero',ally:'Ally',enemy:'Goblin',npc:'Villager'};
-const allMode=()=>!isPlayer()&&ed.viewer==='__all';
-const me=()=>{const T=(M&&M.tokens)||[];if(isPlayer()||allMode())return T.find(t=>String(t.id)===String(ed.viewer))||null;return T.find(t=>String(t.id)===String(ed.viewer))||T.find(t=>t.id==='me')||T.find(t=>t.kind==='pc')||null};
+const allMode=()=>!isPlayer()&&ed.viewer==='__all',dmMode=()=>!isPlayer()&&ed.viewer==='__dm',anyTok=()=>allMode()||dmMode();
+/* in the DM and all-players views any token can be picked up; ed.act is the one in hand */
+const ALLK={has:()=>true,get:()=>2,keys:()=>[],size:0};
+const me=()=>{const T=(M&&M.tokens)||[];if(anyTok()&&(ed.mode==='play'||allMode()))return ed.act==null?null:T.find(t=>String(t.id)===String(ed.act))||null;if(isPlayer())return T.find(t=>String(t.id)===String(ed.viewer))||null;return T.find(t=>String(t.id)===String(ed.viewer))||T.find(t=>t.id==='me')||T.find(t=>t.kind==='pc')||null};
 const cheb=(a,b,c,d)=>Math.max(Math.abs(a-c),Math.abs(b-d));
 const speedSq=t=>Math.floor(num(t.speed,30)/5);
 const dvSq=t=>Math.floor(num(t.dv,0)/5);
@@ -539,7 +541,7 @@ function inPoly(P,x,y){let m=P.xr;if(!m)m=P.xr=new Map();let r=m.get(y);
 const SMP=[[.5,.5],[.2,.2],[.8,.2],[.2,.8],[.8,.8]];
 function allLights(){const m=M;return m.lights.concat(m.tokens.filter(o=>o.light).map(o=>{const e=(szOf(o)-1)/2;return{x:o.x+e,y:o.y+e,b:num(o.light.b,4)+e,d:num(o.light.d,num(o.light.b,4))}}),m.props.filter(p=>p.light).map(p=>{const f=foot(p);return{x:f.x+(f.w-1)/2,y:f.y+(f.h-1)/2,b:p.light.b,d:p.light.d}}))}
 let VIEWS=[];
-function viewers(){if(allMode()){const ids=new Set(PARTY?PARTY.players.map(p=>String(p.token||'')).filter(Boolean):[]);return M.tokens.filter(t=>ids.has(String(t.id))||t.kind==='pc')}const t=me();return t?[t]:[]}
+function viewers(){if(dmMode()&&ed.mode==='play')return[];if(allMode()){const ids=new Set(PARTY?PARTY.players.map(p=>String(p.token||'')).filter(Boolean):[]);return M.tokens.filter(t=>ids.has(String(t.id))||t.kind==='pc')}const t=me();return t?[t]:[]}
 /* props that block sight: an outline that stops rays, plus points just outside it to test whether the prop itself is seen */
 const inFoot=(p,x,y)=>{const f=foot(p);x=Math.floor(x);y=Math.floor(y);return x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h};
 function sightProps(){return M.props.filter(p=>p.sight&&p.t!=='note').map(p=>{const f=foot(p),segs=[],pts=[];
@@ -572,6 +574,8 @@ function computeVis(w,h){V=new Map();VP=null;LP=[];VIEWS=[];const vs=viewers();i
  if(VIEWS.length===1){VP=VIEWS[0].VP;VIS=VIEWS[0].VIS}}
 /* movement is only counted for tokens in the turn order of a running fight; otherwise you can walk anywhere you've explored */
 function inFight(t){if(!t)return false;const T=isPlayer()?PT&&{on:true,l:PT.l.map(e=>({id:e.i}))}:M.turns;return !!(T&&T.on&&T.l.some(e=>String(e.id)===String(t.id)))}
+function canMove(t){if(!inFight(t))return true;return String(isPlayer()?PT.c:M.turns.i)===String(t.id)}
+const notYet=t=>toast(isPlayer()?'Not your turn yet.':`It's not ${t.name||'their'}${t.name?'\'s':''} turn. Use Edit to move them anyway.`);
 function reach(t,all){const out=new Map(),free=all||!inFight(t),bud=free?Math.max(1,speedSq(t)):Math.floor(speedSq(t)*(t.dash?2:1))-num(t.used);if(bud<=0)return out;
  /* plain number arrays instead of text keys, so even a fully explored giant map answers at once */
  const W=M.w,H=M.h,N=W*H,BL=new Uint8Array(N),HB=new Uint8Array(N),VB=new Uint8Array(N),SL=new Uint8Array(N),LN=new Uint8Array(N),OC=new Uint8Array(N),XM=new Uint8Array(N),D=new Int32Array(N).fill(1e9),PV=new Int32Array(N).fill(-1),inn=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
@@ -646,13 +650,13 @@ function tilesCheck(){if(!TW||TD.C!==CS()||!mbx.clientWidth)return;const n=tileW
  for(const e of mbx.querySelectorAll('.fgb')){e.setAttribute('x',n.x0*C);e.setAttribute('y',n.y0*C);e.setAttribute('width',(n.x1-n.x0)*C);e.setAttribute('height',(n.y1-n.y0)*C)}}
 mbx.addEventListener('scroll',tilesCheck,{passive:true});if(window.ResizeObserver)new ResizeObserver(tilesCheck).observe(mbx);
 function drawMap(){const box=mbx,m=M;
- const play=ed.mode==='play',prev=!play&&ed.preview&&!!me();
+ const pm=ed.mode==='play',god=pm&&dmMode(),play=pm&&!god,prev=!pm&&ed.preview&&!!me();
  E=new Map();for(const w of m.walls)E.set(String(w),{t:'wall'});m.doors.forEach(d=>E.set(`${d.s}:${d.x},${d.y}`,d));buildBlocks();
  const w=m.w,h=m.h,C=CS();scalePatterns(C);
  if(play||prev)computeVis(w,h);else{V=new Map();VP=null;LP=[]}
  if(play){EX=new Set();let ch=false;for(const vw of VIEWS){const id=String(vw.t.id),f=fogSet(m.fog[id]),n=f.size;for(const k of vw.V.keys())f.add(k);if(f.size!==n){FOGS.set(m.fog[id]=[...f],f);ch=true}if(VIEWS.length===1)EX=f;else for(const k of f)EX.add(k)}if(ch)saveSoon()}
- const t=me();R=(play&&sel&&t)?reach(t):null;
- box.classList.toggle('edit',!play);for(const c of [...box.classList])if(c.startsWith('t-'))box.classList.remove(c);if(!play)box.classList.add('t-'+ed.tool);
+ if(god){EX=ALLK;V=ALLK}const t=me();R=(pm&&sel&&t&&canMove(t))?reach(t):null;
+ box.classList.toggle('edit',!pm);for(const c of [...box.classList])if(c.startsWith('t-'))box.classList.remove(c);if(!pm)box.classList.add('t-'+ed.tool);
  let wl='',wd='',dr='',hit='',lt='',lr='',tk='',sl='';
  TW=tileWin();TD={C,play,prev,free:R&&!inFight(t)?' free':''};const {fl,flg,ter,gr,rk,ro,rockv,dm,dv,exr,rc,under}=tiles(TW,C),FX=fogBox(TW,C),FB='class="fgb" '+FX;
  const seen=(s,x,y)=>!play||EX.has(x+','+y)||(s==='h'?EX.has(x+','+(y-1)):EX.has((x-1)+','+y));
@@ -670,23 +674,23 @@ function drawMap(){const box=mbx,m=M;
   const da=`data-dr="${s},${x},${y},${d.open?1:0}"`;
   if(d.open)dr+=s==='h'?`<rect ${da} class="${cls}" x="${X+.18*C}" y="${Y}" width="${C*.1}" height="${C*.64}"/>`:`<rect ${da} class="${cls}" x="${X}" y="${Y+.18*C}" width="${C*.64}" height="${C*.1}"/>`;
   else dr+=s==='h'?`<rect ${da} class="${cls}" x="${X+.18*C}" y="${Y-th/2}" width="${C*.64}" height="${th}"/>`:`<rect ${da} class="${cls}" x="${X-th/2}" y="${Y+.18*C}" width="${th}" height="${C*.64}"/>`;
-  if(play)hit+=s==='h'?`<rect class="hit" data-door="${i}" x="${X+.1*C}" y="${Y-C*.3}" width="${C*.8}" height="${C*.6}"/>`:`<rect class="hit" data-door="${i}" x="${X-C*.3}" y="${Y+.1*C}" width="${C*.6}" height="${C*.8}"/>`});
+  if(pm)hit+=s==='h'?`<rect class="hit" data-door="${i}" x="${X+.1*C}" y="${Y-C*.3}" width="${C*.8}" height="${C*.6}"/>`:`<rect class="hit" data-door="${i}" x="${X-C*.3}" y="${Y+.1*C}" width="${C*.6}" height="${C*.8}"/>`});
  const radius=(x,y,b,d)=>{const cx=(x+.5)*C,cy=(y+.5)*C;return `<circle class="lr" cx="${cx}" cy="${cy}" r="${(b+.5)*C}"/><circle class="lr d" cx="${cx}" cy="${cy}" r="${(b+d+.5)*C}"/>`};
- const selRef=!play&&ed.sel?ed.sel.ref:null;
- if(!play)for(const p of m.props)if(p.light&&p.t!=='note'&&(selRef===p||ed.tool==='lights')){const f=foot(p);lr+=radius(f.x+(f.w-1)/2,f.y+(f.h-1)/2,num(p.light.b,4),num(p.light.d,4))}
+ const selRef=!pm&&ed.sel?ed.sel.ref:null;
+ if(!pm)for(const p of m.props)if(p.light&&p.t!=='note'&&(selRef===p||ed.tool==='lights')){const f=foot(p);lr+=radius(f.x+(f.w-1)/2,f.y+(f.h-1)/2,num(p.light.b,4),num(p.light.d,4))}
  const {pl,ph,nt}=propTiles(TW,C);
  for(const l of m.lights){if(play&&!EX.has(l.x+','+l.y))continue;const cx=(num(l.x)+.5)*C,cy=(num(l.y)+.5)*C,r=C*.12;let rays='';for(let a=0;a<8;a++){const q=a*Math.PI/4;rays+=`M${cx+Math.cos(q)*r*1.6} ${cy+Math.sin(q)*r*1.6}L${cx+Math.cos(q)*r*2.6} ${cy+Math.sin(q)*r*2.6}`}lt+=`<path class="lt" d="${rays}"/><circle class="lt" cx="${cx}" cy="${cy}" r="${r}"/>`;
-  if(!play&&(selRef===l||ed.tool==='lights'))lr+=radius(num(l.x),num(l.y),num(l.b,4),num(l.d,num(l.b,4)))}
+  if(!pm&&(selRef===l||ed.tool==='lights'))lr+=radius(num(l.x),num(l.y),num(l.b,4),num(l.d,num(l.b,4)))}
  for(const o of m.tokens){if(play&&o!==t&&!tokSeen(o)&&!SLD.has(String(o.id)))continue;const S=szOf(o),e=(S-1)/2,cx=(num(o.x)+S/2)*C,cy=(num(o.y)+S/2)*C,r=C*(S/2-.14),fs=C*.3*(S>1?S*.8:1);
   if(!play&&o.light&&selRef===o)lr+=radius(num(o.x)+e,num(o.y)+e,num(o.light.b,4)+e,num(o.light.d,num(o.light.b,4)));
-  const ini=String(o.name||'?').split(/\s+/).map(s=>s[0]||'').join('').slice(0,2).toUpperCase();
-  tk+=`<g class="tk" data-tok="${esc(o.id)}"><title>${esc(o.name)}</title>${o===t&&(play?sel:prev)?`<circle class="ring" cx="${cx}" cy="${cy}" r="${r+4}"/>`:''}<circle class="k-${kindOf(o.kind)}" cx="${cx}" cy="${cy}" r="${r}"/><text x="${cx}" y="${cy+fs*.367}" text-anchor="middle" font-size="${Math.round(fs)}">${esc(ini)}</text></g>`}
+  const ini=initials(o.name),fz=ini.length>2?fs*.84:fs;
+  tk+=`<g class="tk" data-tok="${esc(o.id)}"><title>${esc(o.name)}</title>${o===t&&(pm?sel:prev)?`<circle class="ring" cx="${cx}" cy="${cy}" r="${r+4}"/>`:''}<circle class="k-${kindOf(o.kind)}" cx="${cx}" cy="${cy}" r="${r}"/><text x="${cx}" y="${cy+fz*.367}" text-anchor="middle" font-size="${Math.round(fz)}">${esc(ini)}</text></g>`}
  if(selRef){const r=selRef,k=ed.sel.kind;if(k==='door')sl=`<path class="selE" d="${seg(r.s==='v'?'v':'h',num(r.x),num(r.y),0,1)}"/>`;
   else if(k==='prop'){const f=foot(r);sl=`<rect class="selR" x="${f.x*C+2}" y="${f.y*C+2}" width="${f.w*C-4}" height="${f.h*C-4}" rx="7"/>`}
   else{const S=k==='token'?szOf(r):1;sl=`<rect class="selR" x="${r.x*C+2}" y="${r.y*C+2}" width="${S*C-4}" height="${S*C-4}" rx="7"/>`}}
  const pp=P=>P.map(([x,y])=>(x*C).toFixed(1)+','+(y*C).toFixed(1)).join(' ');
  let defs=`<radialGradient id="vg"><stop offset="0" stop-color="#000"/><stop offset=".8" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`,vis='',clipP='',fog='';
- if(!play)defs+=`<pattern id="eg" width="${C}" height="${C}" patternUnits="userSpaceOnUse"><path d="M${C} 0H0V${C}" fill="none" stroke="rgba(201,195,255,.14)"/></pattern>`;
+ if(!pm)defs+=`<pattern id="eg" width="${C}" height="${C}" patternUnits="userSpaceOnUse"><path d="M${C} 0H0V${C}" fill="none" stroke="rgba(201,195,255,.14)"/></pattern>`;
  if(play||prev){
   let lit='';LP.forEach((L,i)=>{if(L.P.length<3)return;defs+=`<clipPath id="cpL${i}" clipPathUnits="userSpaceOnUse"><polygon points="${pp(L.P)}"/></clipPath>`;lit+=`<g clip-path="url(#cpL${i})"><circle cx="${L.cx*C}" cy="${L.cy*C}" r="${L.r*C}" fill="url(#vg)"/></g>`});
   VIEWS.forEach((vw,j)=>{if(!vw.VP||vw.VP.length<3)return;defs+=`<clipPath id="cpP${j}" clipPathUnits="userSpaceOnUse"><polygon points="${pp(vw.VP)}"/></clipPath>`;
@@ -700,9 +704,9 @@ function drawMap(){const box=mbx,m=M;
   else{defs+=mk('mPv','');fog=`<rect class="un fgb" opacity=".5" ${FX} mask="url(#mPv)"/>`}}
  const sw_=Math.max(3,C*.13);
  box.innerHTML=`<div class="cv"><svg class="map" width="${w*C}" height="${h*C}" viewBox="0 0 ${w*C} ${h*C}" role="img" aria-label="Map of ${esc(m.name||'the area')}"><defs>${defs}</defs><path id="tl-under" fill="rgba(201,195,255,.13)" d="${under}"/><path id="tl-fl" class="fl nos" d="${fl}"/><path id="tl-flg" class="flg" d="${flg}"/><g id="tl-ter">${ter}</g><path id="tl-gr" class="gr" d="${gr}"/><path id="tl-rk" class="rk" d="${rk}"/><g${clipP}><path id="tl-dm" class="dm" d="${dm}"/><path id="tl-dv" class="dv" d="${dv}"/></g><g id="tl-pl">${pl}</g><g id="tl-ph">${ph}</g>${play?`<g id="tl-nt">${nt}</g>`:''}${fog}<path id="tl-ro" class="ro" d="${ro}"/><path class="wl" stroke-width="${sw_}" d="${wl}"/><path class="wd" stroke-width="${sw_}" d="${wd}"/>${dr}${lt}${play?'':`<g id="tl-nt">${nt}</g>`}${lr}${hit}<g id="tl-rc">${rc}</g><rect id="hov" class="hov" x="-99" y="-99" width="${C-6}" height="${C-6}" rx="4"/><g id="pghost"></g><path id="ehov" class="ehov" d=""/><circle id="vhov" class="vh" cx="-99" cy="-99" r="4.5"/><rect id="rprev" class="rprev" x="-99" y="-99" width="0" height="0"/><text id="rlab" class="rlab" x="-99" y="-99"></text>${tk}${sl}<g id="meas"></g></svg></div>`;drawMeas();
- if(play){if(t){const tot=Math.floor(speedSq(t)*(t.dash?2:1)),left=Math.max(0,tot-num(t.used)),lv=anyCell(t.x,t.y,szOf(t),(a,b)=>V.get(a+','+b)===2)?2:V.get(t.x+','+t.y);
-  const ft=inFight(t);$('#mstat').textContent=ft?`${left*5} / ${tot*5} ft`:'Free, no limit outside a fight';$('#dashw').hidden=!ft;$('#mlight').textContent=lv===2?'Bright light':lv===1?'Dim light':dvSq(t)?'Darkness · darkvision':'Darkness';$('#dash').checked=!!t.dash;$('#undo').disabled=!(Array.isArray(t.hist)&&t.hist.length)}
-  else{$('#mstat').textContent=allMode()?'Everyone on this floor':'No token';$('#mlight').textContent=allMode()?'Pick one token under Viewing as to move it.':''}}
+ if(pm){$('#resetfog').hidden=god;if(t){const tot=Math.floor(speedSq(t)*(t.dash?2:1)),left=Math.max(0,tot-num(t.used)),lv=anyCell(t.x,t.y,szOf(t),(a,b)=>V.get(a+','+b)===2)?2:V.get(t.x+','+t.y);
+  const ft=inFight(t);const cm=canMove(t),nm=anyTok()?(t.name||'?')+': ':'';$('#mstat').textContent=!cm?(anyTok()?`Not ${t.name||'?'}'s turn yet`:'Wait for your turn'):nm+(ft?`${left*5} / ${tot*5} ft`:nm?'free to move':'Free, no limit outside a fight');$('#dashw').hidden=!ft||!cm;$('#mlight').textContent=god?(cm?'':'Use Edit to move someone out of turn.'):lv===2?'Bright light':lv===1?'Dim light':dvSq(t)?'Darkness · darkvision':'Darkness';$('#dash').checked=!!t.dash;$('#undo').disabled=!cm||!(Array.isArray(t.hist)&&t.hist.length)}
+  else{$('#mstat').textContent=anyTok()?'Tap any token to move it':'No token';$('#mlight').textContent='';$('#dashw').hidden=true;$('#undo').disabled=true}}
  $('#zl').textContent=Math.round(zoom*100)+'%';gridBg();drawFloors();drawClimb();rehover();drawTurns();drawRotBtn();if(SLD.size)slideDraw();swingDoors()}
 /* doors swing on their hinge when they open or close, for whoever can see them. The map is redrawn often, so a swing picks up where it was */
 let DRS=null,DRF='',DRA=new Map();
@@ -860,7 +864,11 @@ function pcSnap(c,x,y){const big=Math.min(c.w,c.h);if(!ed.fromPiece||big<12||!pc
   for(const [a,b] of [[sx,ay],[ax,sy]]){const d=Math.max(Math.abs(a-x),Math.abs(b-y));if(d<=tol&&(!best||d<best[2]))best=[a,b,d]}}
  return best||[x,y]}
 function pcLay(X,Y){const c=ed.clip,o=M.org||{x:0,y:0};if(ed.fromPiece){pcLaid.push({f:M.cur,x:X-o.x,y:Y-o.y,w:c.w,h:c.h});if(pcLaid.length>300)pcLaid.shift()}}
-function nextName(n){const b=String(n||'Token').replace(/\s+\d+$/,''),T=new Set(allTokens().map(t=>t.name));if(!T.has(n))return n;let i=2;while(T.has(b+' '+i))i++;return b+' '+i}
+/* a second Goblin makes them Goblin 1 and Goblin 2. A player's own token never gets renamed */
+const bareName=n=>String(n||'Token').replace(/\s+\d+$/,'').trim()||'Token';
+function nextName(n,kind){n=String(n||'Token').trim()||'Token';const b=bareName(n),same=allTokens().filter(t=>bareName(t.name).toLowerCase()===b.toLowerCase());if(!same.length||(n!==b&&!same.some(t=>t.name.toLowerCase()===n.toLowerCase())))return n;
+ let top=0,plain=null;for(const t of same){const m=/\s(\d+)$/.exec(t.name);if(m)top=Math.max(top,+m[1]);else plain=plain||t}if(!top){if(plain&&kindOf(plain.kind)!=='pc')plain.name=b+' 1';top=1}return b+' '+(top+1)}
+const initials=n=>{const w=String(n||'?').trim().split(/\s+/),k=w.length>1&&/^\d+$/.test(w.at(-1))?w.pop():'',l=w.map(q=>q[0]||'').join('').toUpperCase();return k?l.slice(0,Math.max(1,3-k.length))+k:l.slice(0,2)};
 function pasteAt(p){const c=ed.clip,{x:X,y:Y}=clipAt(p),at=o=>{const q=JSON.parse(JSON.stringify(o));q.x+=X;q.y+=Y;return q};pcLay(X,Y);
  if(c.rows)c.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!==' ')setCell(X+x,Y+y,r[x])});
  for(const k of c.walls){const q=parseK(k);setWall(`${q.s}:${q.x+X},${q.y+Y}`,true)}
@@ -868,7 +876,7 @@ function pasteAt(p){const c=ed.clip,{x:X,y:Y}=clipAt(p),at=o=>{const q=JSON.pars
  for(const l of c.lines){const q=[l[0]+X,l[1]+Y,l[2]+X,l[3]+Y];if(!M.lines.some(m=>canonL(m)===canonL(q)))M.lines.push(q)}
  for(const o of c.props){const q=at(o);if(M.props.some(m=>m.t===q.t&&m.x===q.x&&m.y===q.y&&(m.n||'')===(q.n||'')))continue;q.id=uid();M.props.push(q)}
  for(const o of c.lights){const q=at(o);if(lightAt(q.x,q.y)<0)M.lights.push(q)}
- for(const o of c.tokens){const q=at(o);if(anyCell(q.x,q.y,szOf(q),(a,b)=>tokAt(a,b)>=0)){toast('There is already a token there');continue}q.id=uid();q.name=nextName(q.name);M.tokens.push(q)}}
+ for(const o of c.tokens){const q=at(o);if(anyCell(q.x,q.y,szOf(q),(a,b)=>tokAt(a,b)>=0)){toast('There is already a token there');continue}q.id=uid();q.name=nextName(q.name,q.kind);M.tokens.push(q)}}
 const canonL=l=>[[l[0],l[1]].join(),[l[2],l[3]].join()].sort().join('|');
 function clipGhost(p){const c=ed.clip,C=p.C,{x:X,y:Y}=clipAt(p);return `<g class="gh">${clipArt(c,X,Y,C)}</g><rect class="selR" x="${X*C}" y="${Y*C}" width="${c.w*C}" height="${c.h*C}"/>`}
 function clipArt(c,X,Y,C){let h='',by={};if(c.rows)c.rows.forEach((r,y)=>{for(let x=0;x<r.length;x++)if(r[x]!==' ')by[r[x]]=(by[r[x]]||'')+`M${(X+x)*C} ${(Y+y)*C}h${C}v${C}h-${C}z`});
@@ -1064,8 +1072,8 @@ function eraseAt(p,only){const L=(k,f)=>(!only||only===k)&&f()?k:null;
   ||L('prop',()=>{const i=propAt(p.x,p.y);if(i<0)return false;if(ed.sel&&ed.sel.ref===M.props[i])ed.sel=null;M.props.splice(i,1);return true})
   ||L('wall',()=>removeWallAt(p))
   ||L('tile',()=>{if(!inB(p.x,p.y)||cellAt(p.x,p.y)===' ')return false;setCell(p.x,p.y,' ');return true})}
-function newToken(x,y){const k=ed.tokKind;const o={id:(k==='pc'&&!findTok('me'))?'me':uid(),name:(ed.tokName||KDEF[k]).trim()||KDEF[k],kind:k,x,y,speed:num(ed.tokSpeed,30),dv:num(ed.tokDv,0)},S=szOf({sz:ed.tokSize});if(S>1){o.x-=(S-1)>>1;o.y-=(S-1)>>1}setSize(o,S);
- M.tokens.push(o);if(!me()||(k==='pc'&&kindOf(me().kind)!=='pc'))ed.viewer=o.id;return o}
+function newToken(x,y){const k=ed.tokKind;const o={id:(k==='pc'&&!findTok('me'))?'me':uid(),name:nextName((ed.tokName||KDEF[k]).trim()||KDEF[k],k),kind:k,x,y,speed:num(ed.tokSpeed,30),dv:num(ed.tokDv,0)},S=szOf({sz:ed.tokSize});if(S>1){o.x-=(S-1)>>1;o.y-=(S-1)>>1}setSize(o,S);
+ M.tokens.push(o);if(!anyTok()&&(!me()||(k==='pc'&&kindOf(me().kind)!=='pc')))ed.viewer=o.id;return o}
 const placeOver=(x,y)=>{const i=propAt(x,y);return i<0||(ed.propT==='note'&&M.props[i].t!=='note')};
 function newProp(x,y){const D=PROPS[ed.propT],p={id:uid(),t:ed.propT,x,y,r:ed.propRot||0,block:!!D.b};if(D.light)p.light={b:4,d:4};if(D.own){p.n='';p.r=0;if(p.t==='note')p.dm=false;else{p.hid=p.t==='unknown';p.t='custom';p.cw=p.ch=1;p.round=false}}const f=foot(p);p.x=Math.max(0,Math.min(M.w-f.w,x));p.y=Math.max(0,Math.min(M.h-f.h,y));M.props.push(p);return p}
 function moveItem(it,kind,x,y){if(kind==='prop'){const f=foot(it);x=Math.max(0,Math.min(M.w-f.w,x));y=Math.max(0,Math.min(M.h-f.h,y))}else if(kind==='token'&&szOf(it)>1){const S=szOf(it);x=Math.max(0,Math.min(M.w-S,x));y=Math.max(0,Math.min(M.h-S,y))}else if(!inB(x,y))return false;if(it.x===x&&it.y===y)return false;it.x=x;it.y=y;return true}
@@ -1096,7 +1104,7 @@ function hover(p){const hv=$('#hov'),eh=$('#ehov'),vh=$('#vhov'),pg=$('#pghost')
   else if(T==='fill'){if(cellAt(x,y)!==ed.terrain){const k=x+','+y;if(hovFill.k!==k){const r=fillRegion(x,y);let d='';if(r&&r.size<6000)for(const q of r){const [a,b]=q.split(',').map(Number);d+=`M${a*C} ${b*C}h${C}v${C}h-${C}z`}hovFill={k,d,n:r?r.size:0}}
     if(hovFill.d){g=`<g class="gh">${tileGhost(ed.terrain,hovFill.d,C)}</g>`;tip='fill '+hovFill.n+' squares'}else if(!hovFill.n)tip='open area'}}
   else if(T==='props'&&placeOver(x,y)){const f0={t:ed.propT,r:PROPS[ed.propT].own?0:ed.propRot||0,x:0,y:0},f=foot(f0);f0.x=Math.max(0,Math.min(M.w-f.w,x));f0.y=Math.max(0,Math.min(M.h-f.h,y));g=propG(f0,C,'pr ghost');cell=false}
-  else if(T==='tokens'&&tokAt(x,y)<0){const ini=String(ed.tokName||KDEF[ed.tokKind]).trim().split(/\s+/).map(q=>q[0]||'').join('').slice(0,2).toUpperCase(),S=szOf({sz:ed.tokSize}),at=(v,m)=>Math.max(0,Math.min(m-S,v-((S-1)>>1)))+S/2,fs=C*.3*(S>1?S*.8:1),cx=at(x,M.w)*C,cy=at(y,M.h)*C;if(S>1)cell=false;
+  else if(T==='tokens'&&tokAt(x,y)<0){const ini=initials(ed.tokName||KDEF[ed.tokKind]),S=szOf({sz:ed.tokSize}),at=(v,m)=>Math.max(0,Math.min(m-S,v-((S-1)>>1)))+S/2,fs=C*.3*(S>1?S*.8:1),cx=at(x,M.w)*C,cy=at(y,M.h)*C;if(S>1)cell=false;
    g=`<g class="tk gh"><circle class="k-${kindOf(ed.tokKind)}" cx="${cx}" cy="${cy}" r="${C*(S/2-.14)}"/><text x="${cx}" y="${cy+fs*.367}" text-anchor="middle" font-size="${Math.round(fs)}">${esc(ini)}</text></g>`}
   else if(T==='lights'&&lightAt(x,y)<0){const b=ft2sq(ed.lightB),d=ft2sq(ed.lightD),cx=(x+.5)*C,cy=(y+.5)*C;g=`<circle class="lt gh" cx="${cx}" cy="${cy}" r="${C*.18}"/><circle class="ml gh2" cx="${cx}" cy="${cy}" r="${(b+.5)*C}"/><circle class="ml gh2" stroke-dasharray="3 6" cx="${cx}" cy="${cy}" r="${(b+d+.5)*C}"/>`}
   else if(!['room','props','tokens','lights','copy'].includes(T))cell=false}
@@ -1219,7 +1227,10 @@ function turnTo(step){const T=cleanTurns();if(!T||!T.l.length||walking)return;T.
  if(q){T.i=q.i;T.r=q.r;T.s=q.s}else{T.s=turnSnap();freshTurn()}
  turnsChanged();drawViewer();toast((q?'Back to '+(findTok(T.i)||{}).name+'\'s turn.':'Start of the fight.')+(moved.length?' '+moved.slice(0,3).join(', ')+' moved back.':''))}
 function freshTurn(){const t=findTok(M.turns.i);if(t){t.used=0;t.dash=false;t.hist=[]}}
-function turnsChanged(){drawTurnBox();drawMap();saveSoon()}
+/* the token whose turn it is lands in the DM's hand by itself. Ones a player controls aren't highlighted: that's theirs to move */
+let TFK='';function turnFollow(force){const T=M.turns;if(isPlayer()||!T||!T.on){TFK='';return}const k=T.i+'|'+T.r;if(k===TFK&&!force)return;TFK=k;if(!anyTok())return;ed.act=T.i;const t=M.tokens.find(t=>String(t.id)===String(T.i)),held=!!(PARTY&&PARTY.players.some(p=>String(p.token||'')===String(T.i)));sel=!!(t&&!held&&ed.mode==='play');
+ if(sel){const C=CS(),v=mbx.querySelector('svg.map');if(!v)return;const a=v.getBoundingClientRect(),b=mbx.getBoundingClientRect(),x=a.left+(t.x+.5)*C,y=a.top+(t.y+.5)*C;if(x<b.left+30||x>b.right-30||y<b.top+60||y>b.bottom-40)centerOn(t)}}
+function turnsChanged(){turnFollow();drawTurnBox();drawMap();saveSoon()}
 const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>',EYEX=EYE.replace('</svg>','<path d="M4 20L20 4"/></svg>');
 function drawTurnBox(){const b=$('#turnbox'),T=cleanTurns();if(b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
  if(!T){b.innerHTML='<div class="sh">Turn order</div><button class="btn" data-tn="new">Set up a fight</button>';return}
@@ -1324,13 +1335,13 @@ $('#m-import').onchange=e=>{closeMenu();const f=e.target.files&&e.target.files[0
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#filemenu'))closeMenu()});
 
 /* ---------- sight, mode, keys ---------- */
-function drawViewer(){const T=allTokens(),cur=me(),many=M.floors.length>1;const h=T.length?opt('__all','All players',allMode()?'__all':'')+T.map(t=>opt(t.id,`${t.name||'?'} · ${KL[kindOf(t.kind)]}${many?' · '+tokFloor(t.id).name:''}`,cur?cur.id:'')).join(''):opt('','No tokens','');if(typeof drawParty==='function')drawParty();
+function drawViewer(){const T=allTokens(),cur=me(),many=M.floors.length>1;const h=T.length?opt('__dm','Everything (DM)',dmMode()?'__dm':'')+opt('__all','All players',allMode()?'__all':'')+T.map(t=>opt(t.id,`${t.name||'?'} · ${KL[kindOf(t.kind)]}${many?' · '+tokFloor(t.id).name:''}`,cur&&!anyTok()?cur.id:'')).join(''):opt('','No tokens','');if(typeof drawParty==='function')drawParty();
  for(const s of [$('#viewer'),$('#viewer2')]){if(s===document.activeElement)continue;s.innerHTML=h;s.disabled=!T.length}}
 for(const id of ['#viewer','#viewer2'])$(id).onchange=e=>{ed.viewer=e.target.value;sel=false;if(!walking)followViewer();drawViewer();drawMap();drawProps();saveSoon();if(ed.mode==='play')centerOn(me())};
 $('#pv').onchange=e=>{ed.preview=e.target.checked;drawMap();saveSoon()};
 function setMode(m){ed.mode=m;for(const b of $$('[data-emode]'))b.setAttribute('aria-pressed',String(b.dataset.emode===m));
  const play=m==='play';$('#app').classList.toggle('play',play);$('#editpanel').hidden=play;$('#playpanel').hidden=!play;if(play)$('#playpanel').prepend($('#turnbox'));else $('#tab-party').appendChild($('#turnbox'));drawTurnBox();
- sel=false;edrag=null;pdrag=null;clearHover();updUndo();drawMap();if(play)centerOn(me())}
+ sel=false;edrag=null;pdrag=null;clearHover();updUndo();if(play)turnFollow(true);drawMap();if(play)centerOn(me()||(anyTok()?null:me()))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-emode]');if(b)setMode(b.dataset.emode)});
 $('#sheet').onclick=()=>$('#side').classList.toggle('open');
 $('#undoE').onclick=doUndo;$('#redoE').onclick=doRedo;
@@ -1370,7 +1381,7 @@ function pathTo(k,Q=R){const P=Q&&Q.prev;if(!P)return[];const out=[];let c=k;whi
 /* browsers freeze animations in a tab you can't see, so leaving the tab ends the slide and the walk finishes at once */
 function glide(el,dx,dy,ms){return new Promise(res=>{if(!el||document.hidden){res();return}const t0=performance.now();let over=false;const end=()=>{if(over)return;over=true;document.removeEventListener('visibilitychange',hid);res()},hid=()=>{if(document.hidden)end()};document.addEventListener('visibilitychange',hid);
  const f=now=>{if(over)return;const q=Math.max(0,Math.min(1,(now-t0)/ms)),e=q<.5?2*q*q:1-((-2*q+2)**2)/2;el.setAttribute('transform',`translate(${dx*e} ${dy*e})`);if(q<1)requestAnimationFrame(f);else end()};requestAnimationFrame(f)})}
-async function doMove(x,y,cost){const t=me();if(!t||cost==null||walking)return;const path=pathTo(x+','+y);
+async function doMove(x,y,cost){const t=me();if(!t||cost==null||walking)return;if(!canMove(t)){notYet(t);sel=false;drawMap();return}const path=pathTo(x+','+y);
  t.hist=(Array.isArray(t.hist)?t.hist:[]).concat([{x:t.x,y:t.y,used:num(t.used)}]).slice(-20);sel=false;
  if(!RM.matches&&path.length>1){walking=true;drawMap();
   const quick=Math.min(1,1700/(path.length*125));
@@ -1378,11 +1389,12 @@ async function doMove(x,y,cost){const t=me();if(!t||cost==null||walking)return;c
    await glide(el,(nx-tk.x)*C,(ny-tk.y)*C,(nx!==tk.x&&ny!==tk.y?150:120)*quick);tk.x=nx;tk.y=ny;drawMap()}
   walking=false}
  const tk=M.tokens.includes(t)?t:me()||t;tk.x=x;tk.y=y;if(inFight(tk))tk.used=num(tk.used)+cost;drawMap();persistMap()}
-function toggleDoor(i){const d=M.doors[i],t=me();if(!d||!t)return;if(d.t==='window'){toast('A window: see through, not walk through.');return}
- const a=d.s==='v'?[d.x-1,d.y]:[d.x,d.y-1];if(tokGap(t,d.x,d.y)>1&&tokGap(t,a[0],a[1])>1){toast('Move next to the door first.');return}
+function toggleDoor(i){const d=M.doors[i],t=me();if(!d||(!t&&!dmMode()))return;if(d.t==='window'){toast('A window: see through, not walk through.');return}
+ const a=d.s==='v'?[d.x-1,d.y]:[d.x,d.y-1];if(!dmMode()&&tokGap(t,d.x,d.y)>1&&tokGap(t,a[0],a[1])>1){toast('Move next to the door first.');return}
  d.open=!d.open;drawMap();persistMap()}
-function playDown(e){if(walking)return;const g=e.target.closest('[data-tok]'),t=me();
+function playDown(e){if(walking)return;const g=e.target.closest('[data-tok]');if(g&&e.button===0&&anyTok()&&(!me()||String(me().id)!==g.dataset.tok)){ed.act=g.dataset.tok;sel=false}const t=me();
  if(!g||!t||g.dataset.tok!==String(t.id)||e.button!==0){startPan(e);return}
+ if(!canMove(t)){notYet(t);sel=false;drawMap();return}
  if(!sel){sel=true;drawMap()}pdrag={id:e.pointerId,x0:e.clientX,y0:e.clientY,moved:false}}
 function playMove(e){if(!pdrag||e.pointerId!==pdrag.id)return;if(!pdrag.moved&&Math.hypot(e.clientX-pdrag.x0,e.clientY-pdrag.y0)<6)return;pdrag.moved=true;
  const t=me(),p=ptr(e),C=p.C,el=mbx.querySelector(`[data-tok="${CSS.escape(String(t.id))}"]`),hv=$('#hov');
@@ -1394,7 +1406,7 @@ mbx.addEventListener('click',e=>{if(ed.mode!=='play'||justDragged||walking||meas
  if(R&&R.aim&&tg.closest('#mapbox')&&!tg.closest('[data-tok]')){const p=ptr(e),g=R.aim(p.px/p.C,p.py/p.C);if(g){doMove(g[0],g[1],g[3]);return}}
  if(!tg.closest('[data-tok]')&&sel){sel=false;drawMap()}});
 $('#dash').onchange=e=>{const t=me();if(!t)return;t.dash=e.target.checked;drawMap();saveSoon()};
-$('#undo').onclick=()=>{if(walking)return;const t=me();const h=t&&Array.isArray(t.hist)?t.hist:[];if(!h.length)return;const p=h.pop();t.x=num(p.x);t.y=num(p.y);t.used=num(p.used);t.hist=h;sel=false;drawMap();persistMap()};
+$('#undo').onclick=()=>{if(walking)return;const t=me();if(t&&!canMove(t))return;const h=t&&Array.isArray(t.hist)?t.hist:[];if(!h.length)return;const p=h.pop();t.x=num(p.x);t.y=num(p.y);t.used=num(p.used);t.hist=h;sel=false;drawMap();persistMap()};
 $('#resetfog').onclick=()=>{netFogReset(viewers().map(t=>String(t.id)));for(const vw of viewers())for(const f of M.floors)delete floorData(f).fog[String(vw.id)];for(const t of viewers()){t.used=0;t.hist=[];t.dash=false}drawMap();saveSoon();toast(allMode()?'Fog reset for all players':'Fog reset for '+((me()||{}).name||'this token'))};
 $('#resetall').onclick=()=>{netFogReset(Object.keys(RT.fog));for(const f of M.floors)floorData(f).fog={};for(const t of allTokens()){t.used=0;t.hist=[];t.dash=false}drawMap();saveSoon();toast('Fog reset for everyone')};
 
@@ -1591,7 +1603,7 @@ async function joinParty(code,name){await need();if(!NET.user)await F.A.signInAn
  SES={role:'player',name:name.slice(0,24),code,pid:u.uid};sesSave();RT.meta=meta;PARTY={code,dm:meta.name||'DM',players:[]};undoS=[];redoS=[];waitMap();NET.ready=true;
  RT.players=(await F.D.get(pty('players'))).val()||{};listen();online();applySession();return true}
 function leave(msg){const p=isPlayer();netStop();if(p||!SES)SES=null;else SES={role:'dm',name:SES.name||'',code:null};sesSave();if(p)ownMap();applySession();if(msg)toast(msg)}
-function ownMap(){load();normMap();ensureRoom();ed.viewer='me';undoS=[];redoS=[];drawSettings();drawViewer();drawProps();updUndo()}
+function ownMap(){load();normMap();ensureRoom();ed.viewer='__dm';ed.act=null;undoS=[];redoS=[];drawSettings();drawViewer();drawProps();updUndo()}
 
 /* ---- screens ---- */
 function drawLobby(){const s=signedIn();$('#lc-out').hidden=s;$('#lc-in').hidden=!s;if(!s)return;$('#l-who').textContent=NET.user.displayName||NET.user.email||'you';
