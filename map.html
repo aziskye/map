@@ -51,7 +51,7 @@ select.in{appearance:auto}
 #mapbox{position:absolute;inset:0;overflow:auto;background:#0b0c11;touch-action:none;overscroll-behavior:contain}
 .cv{display:grid;place-items:center;min-width:100%;min-height:100%;width:max-content;padding:48px}
 .fbar{position:absolute;top:10px;left:10px;z-index:4;display:flex;gap:2px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(21,22,29,.94)}
-.rotf{position:absolute;top:66px;right:10px;z-index:4;display:flex;gap:7px;align-items:center;min-height:42px;touch-action:manipulation}.rotf[hidden]{display:none}.rotf svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rotf{position:absolute;top:66px;right:10px;z-index:4;display:flex;gap:7px;align-items:center;min-height:42px;touch-action:manipulation}.rotf .rart{width:30px;height:30px;border-radius:6px;background:#fdfdfb;overflow:hidden;display:block}.rotf .rart svg{width:100%;height:100%;display:block}.rotf .rart+svg{display:none}.rotf[hidden]{display:none}.rotf>svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fbar .ib{height:38px;min-width:38px}.fbar select{height:38px;max-width:150px;border:0;background:none;font-weight:700;padding:0 4px}.fbar select option{background:#20222c}
 .fbar .flab{padding:0 12px;line-height:38px;font-weight:700}
 .climb{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:5;height:46px;padding:0 20px;font-size:16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -764,7 +764,7 @@ const TOOLS=[['select','Select','1','V'],['pan','Move view','2','H'],'|',['paint
 const TN={};for(const t of TOOLS)if(t!=='|')TN[t[0]]=t[1];
 const TG={paint:'g',rect:'g',oval:'g',fill:'g',room:'w',walls:'w',doors:'w',erase:'e',erasebox:'e'},TREP={g:'paint',w:'room',e:'erase'};
 $('#tools').innerHTML=TOOLS.map(t=>t==='|'?'<span class="vr"></span>':`<button class="tool" ${TG[t[0]]?`data-g="${TG[t[0]]}"`:''} data-tool="${t[0]}" title="${t[1]} (${t[2]})" aria-label="${t[1]}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t[0]]}</svg><kbd aria-hidden="true">${t[2]}</kbd></button>`).join('');
-$('#keys').innerHTML=[['Q','Rotate prop'],['M','Measure'],['0','Fit to screen'],['+ −','Zoom'],['Del','Delete selected'],['Space','Hold to pan']].map(([k,n])=>`<span><kbd>${k}</kbd>${n}</span>`).join('');
+$('#keys').innerHTML=[['Q','Rotate'],['M','Measure'],['0','Fit to screen'],['+ −','Zoom'],['Del','Delete selected'],['Space','Hold to pan']].map(([k,n])=>`<span><kbd>${k}</kbd>${n}</span>`).join('');
 const tsv=inner=>`<svg class="paper" viewBox="0 0 36 36" aria-hidden="true">${inner}</svg>`;
 const tileSw=c=>c==='#'?'<rect class="rk" width="36" height="36"/>':c===' '?'<rect width="36" height="36" fill="#101118"/><path d="M12 0V36M24 0V36M0 12H36M0 24H36" stroke="rgba(201,195,255,.3)"/>':c==='o'?'<rect class="t-pit" width="36" height="36"/>':`<rect class="fl" width="36" height="36"/>${TCLS[c]?`<rect class="${TCLS[c]}" width="36" height="36"/>`:''}${c==='c'?'<rect class="cr" x="4" y="4" width="28" height="28"/><path class="cr" d="M4 4L32 32M32 4L4 32"/>':''}`;
 const WSW={walls:'<rect class="fl" width="36" height="36"/><path class="wd" stroke-width="5" d="M4 32L32 4"/>',room:'<rect class="fl" width="36" height="36"/><rect class="wl" stroke-width="4" x="6" y="7" width="24" height="22" fill="none"/>',
@@ -789,7 +789,7 @@ function drawOpts(){const T=ed.tool;let h='';
  else if(T==='doors')h=ed.doorType!=='window'?`<label class="chk"><input type="checkbox" data-o="dopen" ${ed.doorOpen?'checked':''}> Starts open</label>`:'<p class="mut">See through, can\'t walk through.</p>';
  else if(T==='lights')h=`<div class="row" style="margin-top:0"><label class="f">Bright ft<input class="in" type="number" inputmode="numeric" step="5" data-o="lb" value="${esc(ed.lightB)}"></label><label class="f">Dim ft<input class="in" type="number" inputmode="numeric" step="5" data-o="ld" value="${esc(ed.lightD)}"></label></div>`;
  else if(T==='tokens')h=`<div class="row" style="margin-top:0"><label class="f">Name<input class="in" data-o="tname" value="${esc(ed.tokName)}"></label></div><div class="row"><label class="f">Speed ft<input class="in" type="number" inputmode="numeric" step="5" data-o="tspd" value="${esc(ed.tokSpeed)}"></label><label class="f">Darkvision ft<input class="in" type="number" inputmode="numeric" step="5" data-o="tdv" value="${esc(ed.tokDv)}"></label></div><div class="row"><label class="f">Size<select class="in" data-o="tsz">${SIZES.map(([v,l])=>opt(v,l,szOf({sz:ed.tokSize}))).join('')}</select></label></div>`;
- else if(T==='copy')h=ed.stamp&&ed.clip?`<p class="mut">${narrow()?'Tap':'Click'} the map to paste, as many times as you like.</p><div class="row"><button class="btn" data-flip="h">Flip ↔</button><button class="btn" data-flip="v">Flip ↕</button></div><div class="row"><button class="btn" data-stop="1">Done</button>${ed.fromPiece?'':'<button class="btn" data-stop="2">Copy another area</button>'}</div>${ed.fromPiece?'':'<div class="row"><button class="btn" data-stop="4">Save as a piece</button></div>'}`:`<p class="mut">Drag a box around what you want to copy: tiles, walls, doors, props and lights. Tokens are left out.</p>${ed.clip?'<div class="row"><button class="btn" data-stop="3">Paste last copy</button></div>':''}`;
+ else if(T==='copy')h=ed.stamp&&ed.clip?`<p class="mut">${narrow()?'Tap':'Click'} the map to paste, as many times as you like.</p><div class="row"><button class="btn" data-flip="h">Flip ↔</button><button class="btn" data-flip="v">Flip ↕</button><button class="btn" data-flip="r">Rotate</button></div><div class="row"><button class="btn" data-stop="1">Done</button>${ed.fromPiece?'':'<button class="btn" data-stop="2">Copy another area</button>'}</div>${ed.fromPiece?'':'<div class="row"><button class="btn" data-stop="4">Save as a piece</button></div>'}`:`<p class="mut">Drag a box around what you want to copy: tiles, walls, doors, props and lights. Tokens are left out.</p>${ed.clip?'<div class="row"><button class="btn" data-stop="3">Paste last copy</button></div>':''}`;
  else if(T==='erasebox')h=`<p class="mut">Drag a box to erase what's ticked inside it.</p><div class="clr">${[['tiles','Tiles'],['walls','Walls & doors'],['props','Props'],['lights','Lights'],['tokens','Tokens']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-ebx="${k}" ${ed.ebx[k]?'checked':''}> ${l}</label>`).join('')}</div>`;
  else if(T==='erase')h=`<p class="mut">Erases the top layer first: tokens, lights and props, then walls and doors, then tiles. A drag sticks to the layer it started on. Right-click erases with any tool.</p><div class="sh" style="margin-top:12px">Clear all</div><div class="clr">${[['tiles','Tiles'],['walls','Walls & doors'],['props','Props'],['lights','Lights'],['tokens','Tokens']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-clr="${k}" ${ed.clr[k]?'checked':''}> ${l}</label>`).join('')}</div><button class="btn danger" data-clear style="width:100%">Clear all</button>`;
  else if(T==='select')h='<p class="mut">Tap something to edit it. Drag to move tokens, props and lights.</p>';
@@ -807,14 +807,24 @@ $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]')
 $('#side').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const [t,v]=b.dataset.pick.split(':');
  if(t==='paint')ed.terrain=v;else if(t==='doors')ed.doorType=v;else if(t==='props')ed.propT=v;else if(t==='tokens'&&ed.tokKind!==v){ed.tokKind=v;ed.tokName=KDEF[v];ed.tokSize=1;ed.tokDv=v==='enemy'?60:0}
  setTool(t==='paint'&&['rect','oval','fill'].includes(ed.tool)?ed.tool:t,true);if(narrow()&&!['tokens','lights','doors'].includes(t))$('#side').classList.remove('open')});
-for(const oid of ['#opts','#pc-opts'])$(oid).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setTool(b.dataset.goto);const f=e.target.closest('[data-flip]');if(f){flipClip(f.dataset.flip);rehover()}const q=e.target.closest('[data-stop]');if(q){if(q.dataset.stop==='1')setTool('select',true);else if(q.dataset.stop==='4')savePiece(ed.clip);else if(q.dataset.stop==='2')setTool('copy',true);else startStamp()}});
+for(const oid of ['#opts','#pc-opts'])$(oid).addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)setTool(b.dataset.goto);const f=e.target.closest('[data-flip]');if(f){f.dataset.flip==='r'?rotClip(1):flipClip(f.dataset.flip);rehover()}const q=e.target.closest('[data-stop]');if(q){if(q.dataset.stop==='1')setTool('select',true);else if(q.dataset.stop==='4')savePiece(ed.clip);else if(q.dataset.stop==='2')setTool('copy',true);else startStamp()}});
 $('#opts').addEventListener('input',e=>{const el=e.target,k=el.dataset.o;if(!k)return;const v=el.type==='checkbox'?el.checked:el.value;
  ({sq:()=>ed.sq=v,dopen:()=>ed.doorOpen=v,lb:()=>ed.lightB=num(v,0),ld:()=>ed.lightD=num(v,0),tname:()=>ed.tokName=v,tspd:()=>ed.tokSpeed=num(v,30),tdv:()=>ed.tokDv=num(v,0),tsz:()=>ed.tokSize=num(v,1)})[k]?.();saveSoon()});
-function rotate(dir){const s=ed.sel;if(s&&s.kind==='prop'&&stillThere(s)){const snap=JSON.stringify(M),p=s.ref;p.r=((p.r||0)+dir+4)%4;const f=foot(p);p.x=Math.max(0,Math.min(M.w-f.w,p.x));p.y=Math.max(0,Math.min(M.h-f.h,p.y));commitSnap(snap);if(p.t!=='custom'&&p.t!=='note')ed.propRot=p.r;drawMap()}
- else{ed.propRot=((ed.propRot||0)+dir+4)%4;saveSoon();toast('Rotation '+ed.propRot*90+'°')}}
-$('#rotf').onclick=()=>{rotate(1);drawProps()};
-function drawRotBtn(){const q=ed.sel,sp=q&&q.kind==='prop'&&stillThere(q)?q.ref:null;$('#rotf').hidden=ed.mode==='play'||meas.on||(sp?sp.t==='note':ed.tool!=='props'||!!PROPS[ed.propT]?.own)}
-$('#rotl').onclick=()=>rotate(-1);$('#rotr').onclick=()=>rotate(1);
+/* what a turn applies to: a picked prop, unless you're busy placing new ones; then it's the next one, never the one just put down */
+function rotTarget(){const q=ed.sel,p=q&&q.kind==='prop'&&stillThere(q)?q.ref:null;if(!p||p.t==='note')return null;if(ed.tool!=='props'||edrag)return p;if(q.put)return null;if(!hovXY)return p;const m=ptr(hovXY),f=foot(p);return m.x>=f.x&&m.x<f.x+f.w&&m.y>=f.y&&m.y<f.y+f.h?p:null}
+function rotate(dir,own){if(!own&&ed.tool==='copy'&&ed.stamp&&ed.clip){rotClip(dir);rehover();return}
+ const p=own&&ed.sel&&ed.sel.kind==='prop'&&stillThere(ed.sel)?ed.sel.ref:rotTarget();
+ if(p){const snap=JSON.stringify(M);p.r=((p.r||0)+dir+4)%4;const f=foot(p);p.x=Math.max(0,Math.min(M.w-f.w,p.x));p.y=Math.max(0,Math.min(M.h-f.h,p.y));commitSnap(snap);drawMap();return}
+ if(ed.tool!=='props'||PROPS[ed.propT].own)return;ed.propRot=((ed.propRot||0)+dir+4)%4;saveSoon();rehover();drawRotBtn();if(hovXY&&!$('#pghost').firstChild)toast('The next one is turned')}
+/* turn a copied area or a piece a quarter clockwise */
+function rotClip(dir){const c=ed.clip;for(let n=dir<0?3:1;n--;){const w=c.w,h=c.h,R=c.rows;if(R)c.rows=Array.from({length:w},(_,y)=>Array.from({length:h},(_,x)=>(R[h-1-x]||'')[y]??' ').join(''));
+ const e=o=>o.s==='h'?{s:'v',x:h-o.y,y:o.x}:{s:'h',x:h-1-o.y,y:o.x};c.walls=c.walls.map(k=>{const q=e(parseK(k));return `${q.s}:${q.x},${q.y}`});c.doors.forEach(o=>Object.assign(o,e(o)));c.lines=c.lines.map(l=>[h-l[1],l[0],h-l[3],l[2]]);
+ for(const p of c.props){const f=foot(p),x=h-p.y-f.h,y=p.x;if(p.t!=='note')p.r=((p.r||0)+1)%4;p.x=x;p.y=y}for(const o of c.lights.concat(c.tokens)){const S=c.tokens.includes(o)?szOf(o):1,x=h-o.y-S;o.y=o.x;o.x=x}c.w=h;c.h=w}}
+$('#rotf').onclick=()=>{hovXY=null;rotate(1);drawProps()};
+function drawRotBtn(){const b=$('#rotf'),st=ed.tool==='copy'&&ed.stamp&&ed.clip,q=ed.sel,sp=!st&&q&&q.kind==='prop'&&stillThere(q)&&!(q.put&&ed.tool==='props')?q.ref:null,nx=!sp&&ed.tool==='props'&&!PROPS[ed.propT]?.own;b.hidden=ed.mode==='play'||meas.on||!!ed.pcDrag||!(st||(sp?sp.t!=='note':nx));
+ /* while placing, the button shows which way the next one will face */
+ const k=nx&&!b.hidden?ed.propT+(ed.propRot||0):'';if(b.dataset.k===k)return;b.dataset.k=k;let a=b.querySelector('.rart');if(a)a.remove();if(!k)return;const f0={t:ed.propT,r:ed.propRot||0,x:0,y:0},f=foot(f0),m=Math.max(f.w,f.h);a=document.createElement('span');a.className='rart';a.innerHTML=`<svg class="paper" viewBox="${(f.w-m)*18-2} ${(f.h-m)*18-2} ${m*36+4} ${m*36+4}">${propG(f0,36)}</svg>`;b.prepend(a)}
+$('#rotl').onclick=()=>{hovXY=null;ed.sel=null;rotate(-1);drawMap();drawProps()};$('#rotr').onclick=()=>{hovXY=null;ed.sel=null;rotate(1);drawMap();drawProps()};
 
 /* ---------- floor controls ---------- */
 function stepFloor(n){const f=M.floors[M.floors.findIndex(f=>f.id===M.cur)+n];if(f)switchFloor(f.id)}
@@ -1106,7 +1116,7 @@ function editDown(e){const p=ptr(e);let T=ed.tool;if($('#pghost'))$('#pghost').i
   if(T==='select'){const eg=edgeAt(p),di=doorIdx(eg.k);edrag=null;startPan(e);if(eg.d<.3&&di>=0){setSel('door',M.doors[di]);drawMap()}else if(ed.sel){setSel(null);drawMap()}return}
   if(!inB(p.x,p.y)){edrag=null;return}
   if(T==='tokens'){const o=newToken(p.x,p.y);setSel('token',o);d.item=o;d.kind='token';d.off={x:p.x-o.x,y:p.y-o.y};drawViewer()}
-  else{const pr=newProp(p.x,p.y);setSel('prop',pr);d.item=pr;d.kind='prop';d.off={x:p.x-pr.x,y:p.y-pr.y};d.fresh=!!PROPS[pr.t].own}
+  else{const pr=newProp(p.x,p.y);setSel('prop',pr);d.item=pr;d.kind='prop';d.off={x:p.x-pr.x,y:p.y-pr.y};d.fresh=!!PROPS[pr.t].own;d.put=!d.fresh}
   drawMap();return}
  if(T==='paint'){if(inB(p.x,p.y))setCell(p.x,p.y,ed.terrain);drawMap();return}
  if(T==='fill'){if(inB(p.x,p.y))fillAt(p.x,p.y);drawMap();return}
@@ -1128,6 +1138,7 @@ function editMove(e){const p=ptr(e),d=edrag;
 function editUp(e,cancel){const d=edrag;edrag=null;if(!d)return;
  if(d.T==='copy'&&d.rect){drawMap();if(!cancel)copyArea(rectOf(d.start,d.end||d.start));return}
  if(!cancel){if(d.rect)applyRect(d.T,d.start,d.end||d.start);if(d.T==='walls')applyWall(d.A,d.B,d.start)}
+ if(d.put&&!cancel&&ed.sel)ed.sel.put=true;/* just put down: its settings stay open, but the next turn is for the next one */
  const sh=ensureRoom();commitSnap(d.snap);drawMap();if(sh.dx||sh.dy){const C=CS();mbx.scrollLeft+=sh.dx*C;mbx.scrollTop+=sh.dy*C;gridBg()}drawProps();drawViewer();
  if(d.fresh&&!cancel){setTool('select');if(narrow())$('#side').classList.add('open');$('#side').scrollTop=0;const f=$('#props [data-p=text]');if(f)f.focus()}}
 
@@ -1280,7 +1291,7 @@ $('#props').addEventListener('input',e=>{const el=e.target,k=el.dataset.p,s=ed.s
 $('#props').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.p==='text'&&e.target.tagName==='INPUT'){e.target.blur();$('#side').classList.remove('open')}});
 $('#props').addEventListener('change',()=>{commitSnap(propSnap);propSnap=null});
 $('#props').addEventListener('click',e=>{if(e.target.closest('[data-done]')){$('#side').classList.remove('open');return}
- const tx=e.target.closest('[data-tex]');if(tx&&stillThere(ed.sel)){const o=ed.sel.ref,snap=JSON.stringify(M);if(tx.dataset.tex)o.tex=tx.dataset.tex;else delete o.tex;commitSnap(snap);drawMap();drawProps();return}const r=e.target.closest('[data-rot]');if(r){rotate(+r.dataset.rot);drawProps();return}
+ const tx=e.target.closest('[data-tex]');if(tx&&stillThere(ed.sel)){const o=ed.sel.ref,snap=JSON.stringify(M);if(tx.dataset.tex)o.tex=tx.dataset.tex;else delete o.tex;commitSnap(snap);drawMap();drawProps();return}const r=e.target.closest('[data-rot]');if(r){rotate(+r.dataset.rot,true);drawProps();return}
  const b=e.target.closest('[data-pt]');if(!b||!stillThere(ed.sel))return;const o=ed.sel.ref,snap=JSON.stringify(M);
  o.t=b.dataset.pt;if(o.t==='window')o.open=false;if(o.t==='secret'&&o.found==null)o.found=false;commitSnap(snap);drawMap();drawProps()});
 function delSel(){if(isPlayer())return;const s=ed.sel;if(!stillThere(s))return;const snap=JSON.stringify(M),arr={token:M.tokens,light:M.lights,door:M.doors,prop:M.props}[s.kind];arr.splice(arr.indexOf(s.ref),1);setSel(null);commitSnap(snap);drawMap();drawViewer();drawParty()}
