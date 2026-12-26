@@ -1,0 +1,1 @@
+{"name":"Monster tracker","short_name":"Monsters","description":"Track monster HP, conditions and skills during a fight","start_url":"./tracker.html","scope":"./tracker.html","id":"./tracker.html","display":"standalone","background_color":"#101117","theme_color":"#15161d","icons":[{"src":"tracker-icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
