@@ -7,7 +7,9 @@ if(/^#[A-Za-z]{2,8}-?\d{3}$/.test(location.hash))location.replace('map.html'+loc
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#eceaf3;--mute:#a09eb2;--line:#2c2e3e;--card:#191a22;--card2:#20222c;--lav:#c9c3ff}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+body{cursor:default}*{box-sizing:border-box;min-width:0}
+.card,button,.btn{transition:border-color .15s,background-color .15s,transform .15s}a.card:hover{transform:translateY(-3px)}a.card:active,button:active,.btn:active{transform:scale(.97)}@media (prefers-reduced-motion:reduce){*{transition:none!important}}[hidden]{display:none!important}
 body{margin:0;min-height:100dvh;background:#101117;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:28px 16px calc(28px + env(safe-area-inset-bottom))}
 main{width:min(720px,100%)}h1{margin:0;font-size:36px;line-height:1.1}h2{margin:0;font-size:20px}p{margin:4px 0 0;color:var(--mute)}
 a,button{touch-action:manipulation}:is(a,button,input):focus-visible{outline:2px solid var(--lav);outline-offset:2px}

@@ -9,7 +9,11 @@
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Alegreya Sans",system-ui,sans-serif;display:grid;grid-template-rows:48px minmax(0,1fr);height:100dvh;overflow:hidden}
-button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+body{cursor:default}select,.menu summary{cursor:pointer}button,input,select,textarea{font:inherit;color:inherit}
+.btn,.ib,.tool,.pi,.pc,.seg button,.tabs button,.pop button{transition:background-color .15s,border-color .15s,color .15s,scale .1s}.btn:active:not(:disabled),.tool:active,.pi:active{scale:.95}
+@keyframes popin{from{opacity:0;translate:0 -6px}}@keyframes flyin{from{opacity:0;translate:0 8px}}@keyframes tabin{from{opacity:0;translate:0 5px}}.menu[open] .pop{animation:popin .16s ease-out}.gfly.open{animation:flyin .16s ease-out}.side section,.rotf{animation:tabin .18s ease-out}
+.lobby{transition:opacity .22s,display .22s allow-discrete}.lobby[hidden]{opacity:0;pointer-events:none}@starting-style{.lobby{opacity:0}}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--lav);outline-offset:1px}
 .ib{height:34px;min-width:34px;padding:0 9px;border:1px solid transparent;background:none;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .ib:hover:not(:disabled){background:var(--soft)}.ib:disabled{opacity:.35;cursor:default}
@@ -33,7 +37,8 @@ select.in{appearance:auto}
 .pop button,.pop label{display:flex;width:100%;height:34px;align-items:center;padding:0 10px;border:0;background:none;border-radius:7px;cursor:pointer;text-align:left}
 .pop button:hover,.pop label:hover{background:var(--soft)}
 
-.app{display:grid;grid-template-columns:52px minmax(0,1fr) 292px;min-height:0}
+.app{display:grid;grid-template-columns:52px minmax(0,1fr) var(--sw,292px);min-height:0;position:relative}
+.sgrip{position:absolute;top:0;bottom:0;right:calc(var(--sw,292px) - 5px);width:11px;z-index:12;cursor:col-resize;touch-action:none}.sgrip::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:3px;background:var(--lav);opacity:0;transition:opacity .15s}.sgrip::before{content:"";position:absolute;left:3px;top:50%;width:5px;height:38px;margin-top:-19px;border-radius:4px;background:var(--mute);opacity:.7}.sgrip:hover::after,.sgrip:focus-visible::after,.sgrip.on::after{opacity:1}.sgrip:focus{outline:none}body.sizing,body.sizing *{cursor:col-resize!important;user-select:none;-webkit-user-select:none}
 .app.play{grid-template-columns:minmax(0,1fr) 292px}.app.play .rail{display:none}
 .rail{display:flex;flex-direction:column;gap:3px;padding:8px 5px;background:var(--bar);border-right:1px solid var(--line)}
 .tool{width:42px;height:42px;border:0;border-radius:9px;background:none;cursor:pointer;display:grid;place-items:center;color:var(--mute)}
@@ -78,7 +83,8 @@ select.in{appearance:auto}
 label.f{display:grid;gap:3px;font-size:12px;color:var(--mute)}
 .chk{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}.chk input{width:16px;height:16px;margin:0}
 .pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pc{content-visibility:auto;contain-intrinsic-size:auto 136px;border:1px solid var(--line);border-radius:10px;background:var(--card2);overflow:hidden;position:relative}.pc .pcb{display:block;width:100%;padding:6px;border:0;background:none;cursor:grab;touch-action:manipulation;user-select:none;-webkit-user-select:none}.pc .pcb:hover{background:var(--soft)}.pc.on{border-color:var(--lav)}.pc .pcb svg{display:block;width:100%;height:92px;pointer-events:none}.pc .pcn{display:flex;align-items:center;border-top:1px solid var(--line)}.pc .pcn input,.pc .pcn span{flex:1;height:32px;line-height:32px;padding:0 8px;border:0;background:none;font-size:13px}.pc .pcn button{width:32px;height:32px;border:0;background:none;color:var(--mute);cursor:pointer;flex:none}.pc .pcn button.arm{width:auto;padding:0 8px;color:#e9a9a2}.pcs>.mut{grid-column:1/-1;margin:0}
+.pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pc{content-visibility:auto;contain-intrinsic-size:auto 136px;border:1px solid var(--line);border-radius:10px;background:var(--card2);overflow:hidden;position:relative}.pc .pcb{display:block;width:100%;padding:6px;border:0;background:none;cursor:grab;touch-action:manipulation;user-select:none;-webkit-user-select:none}.pc .pcb:hover{background:var(--soft)}.pc.on{border-color:var(--lav)}.pc .pcb svg{display:block;width:100%;height:auto;aspect-ratio:4/3;pointer-events:none}.pc .pcn{display:flex;align-items:center;border-top:1px solid var(--line)}.pc .pcn input,.pc .pcn span{flex:1;height:32px;line-height:32px;padding:0 8px;border:0;background:none;font-size:14px}.pcn{position:relative}.pcw{position:absolute;left:8px;right:34px;top:0;bottom:0;overflow:hidden;pointer-events:none;display:flex;align-items:center;font-size:14px}.pc .pcn .pcw{padding:0;height:auto}.pc .pcw i{font-style:normal;white-space:nowrap;flex:none;animation:sway var(--t,6s) ease-in-out infinite alternate}.pc .pcn.sw input:not(:focus){color:transparent}.pc .pcn.sw input:focus~.pcw{display:none}@keyframes sway{0%,18%{transform:none}82%,100%{transform:translateX(var(--d))}}.pc .pcn button{width:32px;height:32px;border:0;background:none;color:var(--mute);cursor:pointer;flex:none}.pc .pcn button.arm{width:auto;padding:0 8px;color:#e9a9a2}.pcs>.mut{grid-column:1/-1;margin:0}
+.pcsh{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:36px;padding:0;border:0;background:none;cursor:pointer;text-align:left}.pcsh span{text-transform:none;letter-spacing:0;font-weight:500;font-size:13px;color:var(--lav)}
 #pcdrag{position:fixed;z-index:60;pointer-events:none;width:110px;opacity:.85;transform:translate(-50%,-50%)}#pcdrag svg{width:100%;height:90px;display:block}
 .pal.p3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .pi{display:grid;justify-items:center;gap:4px;padding:6px 2px 5px;border:1px solid var(--line);border-radius:9px;background:var(--card2);cursor:pointer;font-size:11.5px;color:var(--mute);line-height:1.1;text-align:center}
@@ -186,7 +192,7 @@ body.player .dmonly{display:none!important}body:not(.player) .playeronly{display
  .nm{width:auto;flex:1 1 90px;min-width:80px;font-size:16px;padding:0 4px}.bar{gap:2px;padding:0 4px}.bar .vr{display:none}.seg button{padding:0 9px}
  .cv{padding:12px}
 }
-@media(max-width:760px){.pc .pcn input{font-size:16px}.pc .pcn input,.pc .pcn span,.pc .pcn button{height:40px;line-height:40px}.pc .pcn button{width:40px}}
+@media(max-width:760px){.sgrip{display:none}.pcw{font-size:16px;right:42px}.pc .pcn input{font-size:16px}.pc .pcn input,.pc .pcn span,.pc .pcn button{height:40px;line-height:40px}.pc .pcn button{width:40px}}
 @media(max-width:345px){#redoE{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -227,6 +233,7 @@ body.player .dmonly{display:none!important}body:not(.player) .playeronly{display
 <div class="app" id="app">
  <nav class="rail" id="tools" aria-label="Tools"></nav>
  <div class="stage"><div id="mapbox" class="paper"></div><span class="coord" id="coord" hidden></span><div class="fbar" id="fbar"><button class="ib dmonly" id="fdown" title="Floor below (Page Down)" aria-label="Floor below"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><select class="dmonly" id="fsel" aria-label="Floor"></select><button class="ib dmonly" id="fup" title="Floor above (Page Up)" aria-label="Floor above"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><span class="flab playeronly" id="flab"></span></div><div class="waitbig" id="waitbig" hidden>You're in! Waiting for the DM to give you a token.</div><button class="btn pri climb" id="climb" hidden></button><div class="tstrip" id="tstrip" hidden></div><div class="gfly" id="gfly"></div><div class="yturn" id="yturn" role="status" hidden></div><div class="mbar" id="mbar" role="group" aria-label="Measure"><span id="mshapes" style="display:flex;gap:4px" hidden><button class="ib" data-mshape="line" title="Line">Line</button><button class="ib" data-mshape="circle" title="Circle">Circle</button><button class="ib" data-mshape="cone" title="Cone">Cone</button></span><button class="ib" id="mtoggle" aria-pressed="false" aria-label="Measure" title="Measure (M)"><svg viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l3 3M13 6l2 2"/></svg></button></div><button class="btn rotf" id="rotf" title="Rotate (Q)" aria-label="Rotate prop" hidden><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg><span>Rotate</span></button><div class="clearbar" id="clearbar" hidden><button class="btn danger" data-clear>Clear all</button><button class="ib" id="clearx" aria-label="Close">✕</button></div></div>
+ <div class="sgrip" id="sgrip" role="separator" aria-orientation="vertical" aria-label="Panel width" title="Drag to resize. Double-click to reset." tabindex="0"></div>
  <aside class="side" id="side">
   <div id="editpanel">
    <div class="tabs" role="tablist"><button role="tab" data-tab="build">Tiles</button><button role="tab" data-tab="props">Props</button><button role="tab" data-tab="pieces">Pieces</button><button role="tab" data-tab="map">Map</button><button role="tab" data-tab="party">Party</button></div>
@@ -248,7 +255,7 @@ body.player .dmonly{display:none!important}body:not(.player) .playeronly{display
     <label class="btn" id="pc-add" style="display:grid;place-items:center;margin-top:8px;min-height:38px;cursor:pointer">Add exported maps<input type="file" id="pc-file" accept=".json,application/json" multiple hidden></label>
     <div class="opts" id="pc-opts" style="margin-top:10px"></div>
     <div class="sh">My pieces</div><div class="pcs" id="pc-mine"></div>
-    <div class="sh">Ready-made</div><div class="pcs" id="pc-std"></div>
+    <button class="sh pcsh" id="pc-stdh" aria-expanded="true" aria-controls="pc-std">Ready-made<span></span></button><div class="pcs" id="pc-std"></div>
    </section>
    <section id="tab-map" hidden>
     <div class="sh">Map</div>
@@ -700,7 +707,14 @@ function swingDoors(){const o=M.org||{x:0,y:0},now=performance.now(),C=CS(),st=n
  DRS=st;DRF=f}
 function gridBg(){const svg=mbx.querySelector('svg');if(!svg||ed.mode==='play'){mbx.style.backgroundSize='';mbx.style.backgroundPosition='';return}const C=CS(),s=svg.getBoundingClientRect(),b=mbx.getBoundingClientRect();
  const ox=((s.left-b.left+mbx.scrollLeft)%C+C)%C,oy=((s.top-b.top+mbx.scrollTop)%C+C)%C;mbx.style.backgroundSize=`${C}px ${C}px`;mbx.style.backgroundPosition=`${ox}px ${oy}px`}
-addEventListener('resize',()=>gridBg());
+addEventListener('resize',()=>{gridBg();if(sideW)setSide(sideW)});
+/* drag the edge of the side panel to make it wider or narrower */
+let sideW=0;const SWK='campaignMapMaker.side';
+function setSide(v,keep){const max=Math.max(240,Math.min(760,innerWidth-52-320)),w=v?Math.round(Math.max(240,Math.min(max,v))):0;sideW=v||0;if(w)$('#app').style.setProperty('--sw',w+'px');else $('#app').style.removeProperty('--sw');gridBg();if(keep)try{w?localStorage.setItem(SWK,w):localStorage.removeItem(SWK)}catch(e){}}
+{const g=$('#sgrip');let d=null;const cur=()=>$('#side').offsetWidth;try{const v=+localStorage.getItem(SWK);if(v>0)setTimeout(()=>setSide(v))}catch(e){}
+ g.onpointerdown=e=>{if(e.button)return;d={x:e.clientX,w:cur()};g.setPointerCapture(e.pointerId);g.classList.add('on');document.body.classList.add('sizing');e.preventDefault();g.focus({preventScroll:true})};
+ g.onpointermove=e=>{if(d)setSide(d.w+d.x-e.clientX)};g.onpointerup=g.onpointercancel=()=>{if(!d)return;const moved=cur()!==d.w;d=null;g.classList.remove('on');document.body.classList.remove('sizing');if(moved)setSide(cur(),true)};
+ g.ondblclick=()=>setSide(0,true);g.onkeydown=e=>{const k={ArrowLeft:24,ArrowRight:-24}[e.key];if(k){e.preventDefault();e.stopPropagation();setSide(cur()+k,true)}}}
 
 /* ---------- zoom & pan ---------- */
 function setZoom(z,cx,cy){z=Math.max(.25,Math.min(3,z));const svg=mbx.querySelector('svg');if(!svg){zoom=z;drawMap();return}
@@ -877,11 +891,15 @@ function STDP(){const mk=(n,w,h,t,doors,props,o={})=>{const D=doors.map(([s,x,y]
 const STD=new Map(STDP().map(([i,p])=>['s'+i,p])),pcArt=new WeakMap();
 function pcSvg(c){let h=pcArt.get(c);if(!h){const C=36,W=c.w*C,H=c.h*C;h=`<svg class="paper" viewBox="-3 -3 ${W+6} ${H+6}" aria-hidden="true">${clipArt(c,0,0,C)}</svg>`;pcArt.set(c,h)}return h}
 const pcOf=k=>STD.get(k)||(PCS[k]&&!PCS[k].x?PCS[k]:null);
+/* names too long for their box slide gently from side to side, until you click to rename. Widths are measured on a canvas, so a long list stays quick */
+let pcCv=null;function pcSway(){const box=$('#pc-mine');if($('#tab-pieces').hidden||!box.clientWidth)return;const nr=narrow(),room=(box.clientWidth-8)/2-2-(nr?50:42);pcCv=pcCv||document.createElement('canvas').getContext('2d');pcCv.font=`${nr?16:14}px ${getComputedStyle(document.body).fontFamily}`;
+ for(const n of $$('#pc-mine .pcn')){const i=n.querySelector('input');if(!i)continue;const over=Math.ceil(pcCv.measureText(i.value).width-room);let w=n.querySelector('.pcw');if(over<=0){n.classList.remove('sw');if(w)w.remove();continue}if(!w){w=document.createElement('span');w.className='pcw';w.setAttribute('aria-hidden','true');w.append(document.createElement('i'));n.append(w)}const t=w.firstChild;t.textContent=i.value;t.style.setProperty('--d',-(over+4)+'px');t.style.setProperty('--t',Math.max(2.6,1.6+over/22).toFixed(1)+'s');n.classList.add('sw')}}
+if(window.ResizeObserver)new ResizeObserver(()=>pcSway()).observe($('#pc-mine'));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pcSway);
 let pcPick=null;
 function drawPieces(){if($('#tab-pieces').hidden)return;const a=document.activeElement,fk=a&&a.dataset&&a.dataset.pcn,fv=fk&&a.value,on=ed.tool==='copy'&&ed.stamp&&ed.fromPiece,L=Object.entries(PCS).filter(([,p])=>!p.x).sort((x,y)=>x[1].n.localeCompare(y[1].n,undefined,{numeric:true}));
  const cell=(k,p,own)=>`<div class="pc${on&&pcPick===k?' on':''}" data-pc="${esc(k)}"><button class="pcb" aria-label="Place ${esc(p.n)}" title="${p.c.w} × ${p.c.h} squares">${pcSvg(p.c)}</button><div class="pcn">${own?`<input data-pcn="${esc(k)}" value="${esc(p.n)}" maxlength="40" aria-label="Piece name"><button data-pcx="${esc(k)}" aria-label="Delete ${esc(p.n)}">✕</button>`:`<span>${esc(p.n)}</span>`}</div></div>`;
  $('#pc-mine').innerHTML=L.map(([k,p])=>cell(k,p,true)).join('')||'<p class="mut">Rooms and areas you save show up here, for any of your maps.</p>';if(!$('#pc-std').children.length||on||$('#pc-std .on'))$('#pc-std').innerHTML=[...STD].map(([k,p])=>cell(k,p)).join('');
- if(fk){const n=$(`[data-pcn="${CSS.escape(fk)}"]`);if(n){n.value=fv;n.focus()}}}
+ if(fk){const n=$(`[data-pcn="${CSS.escape(fk)}"]`);if(n){n.value=fv;n.focus()}}pcSway()}
 function savePiece(c){const id='p'+uid(),names=new Set(Object.values(PCS).map(p=>p.n));let i=1;while(names.has('Piece '+i))i++;const q=okPiece({n:'Piece '+i,c:JSON.parse(JSON.stringify(c)),t:Date.now()});if(!q){toast('That piece can\'t be saved');return}
  /* leave out empty edges, so it sits right under the pointer */
  PCS[id]={n:q.n,c:trimClip(q.c),t:q.t};setTool('select',true);setTab('pieces');pcSaved();if(narrow())$('#side').classList.add('open');const n=$(`[data-pcn="${id}"]`);if(n){n.scrollIntoView({block:'nearest'});n.focus();n.select()}toast('Saved. Give it a name.')}
@@ -899,6 +917,9 @@ $('#pc-file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';
  if(n||upd)pcSaved();toast([n?`${n} piece${n>1?'s':''} added`:'',upd?`${upd} replaced`:'',bad.length?`Not a map: ${bad.slice(0,3).join(', ')}${bad.length>3?'…':''}`:''].filter(Boolean).join('. '))};
 function pickPiece(k){const p=pcOf(k);if(!p)return false;ed.clip=JSON.parse(JSON.stringify(p.c));pcPick=k;startStamp(true);drawPieces();return true}
 $('#pc-new').onclick=()=>{setTool('copy',true);ed.toPiece=true;drawOpts();if(narrow()){$('#side').classList.remove('open');toast('Drag a box around the part to keep.')}};
+function pcStdShow(v){$('#pc-std').hidden=!v;const b=$('#pc-stdh');b.setAttribute('aria-expanded',String(v));b.querySelector('span').textContent=v?'Hide':'Show'}
+{let v=true;try{v=localStorage.getItem(PCK+'std')!=='0'}catch(e){}pcStdShow(v)}
+$('#pc-stdh').onclick=()=>{const v=$('#pc-std').hidden;pcStdShow(v);try{localStorage.setItem(PCK+'std',v?'1':'0')}catch(e){}};
 let pcd=null,pcClick=0;const overMap=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return !!(t&&t.closest('#mapbox'))};
 $('#tab-pieces').addEventListener('click',e=>{const x=e.target.closest('[data-pcx]');if(x){if(!x.classList.contains('arm')){x.classList.add('arm');x.textContent='Delete?';setTimeout(()=>{x.classList.remove('arm');x.textContent='✕'},2500);return}PCS[x.dataset.pcx]={x:1,t:Date.now()};if(pcPick===x.dataset.pcx&&ed.stamp)setTool('select',true);pcSaved();return}
  const b=e.target.closest('.pcb');if(b&&performance.now()-pcClick>300){const k=b.parentNode.dataset.pc;if(pcPick===k&&ed.stamp&&ed.fromPiece)setTool('select',true);else pickPiece(k)}});
